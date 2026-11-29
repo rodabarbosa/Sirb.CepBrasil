@@ -178,7 +178,7 @@ A ordem de execução dos requisitos segue a prioridade (Alta → Média) e depe
 
 #### Wave 3: Requisitos (Média prioridade)
 
-- [ ] **Task 3.1**: Criar `req-0004-serializacao-json.md` + `tec/tec-req-0004-serializacao-json.md`
+- [x] **Task 3.1**: Criar `req-0004-serializacao-json.md` + `tec/tec-req-0004-serializacao-json.md`
   - **Descrição**: Serialização/desserialização JSON. Cobre JsonExtension.cs, BrasilApiResponse.cs, AwesomeApiResponse.cs. Fonte: MELHORIAS-JSONEXTENSION.md.
   - **Acceptance criteria**:
     - [ ] Par req-0004 + tec-req-0004 criados
@@ -196,14 +196,14 @@ A ordem de execução dos requisitos segue a prioridade (Alta → Média) e depe
     - `docs/requirement/did/did-models-resposta.md`
   - **Estimated scope**: M (4-5 arquivos)
 
-- [ ] **Task 3.2**: ~~Criar `req-0005-extensao-cep.md`~~ **CONSOLIDADO em req-0001** (decisão do usuário em 23/07/2026)
+- [x] **Task 3.2 (cancelada)**: ~~Criar `req-0005-extensao-cep.md`~~ **CONSOLIDADO em req-0001** (decisão do usuário em 23/07/2026)
   - **Descrição**: Os métodos de extensão de CEP (RemoveMask, CepMask, IsValidCep) foram incorporados ao req-0001 (Validação de CEP). Task 3.2 fica **cancelada** — o conteúdo de extensão será documentado como parte do req-0001.
   - **Acceptance criteria**: N/A (cancelado)
   - **Dependencies**: N/A (cancelado)
   - **Files likely touched**: Nenhum (conteúdo absorvido pelo req-0001)
   - **Estimated scope**: Cancelado
 
-- [ ] **Task 3.3**: Criar `req-0006-publicacao-nuget.md` + `tec/tec-req-0006-publicacao-nuget.md`
+- [x] **Task 3.3**: Criar `req-0006-publicacao-nuget.md` + `tec/tec-req-0006-publicacao-nuget.md`
   - **Descrição**: Publicação automática no NuGet via GitHub Actions. Cobre o workflow publish_nuget.yml. Fontes: RESUMO-CORRECAO-CI-CD.md, WORKFLOW-NUGET-PUBLISH.md.
   - **Acceptance criteria**:
     - [ ] Par req-0006 + tec-req-0006 criados
@@ -224,7 +224,7 @@ A ordem de execução dos requisitos segue a prioridade (Alta → Média) e depe
 
 #### Wave 4: Complementação de Diagramas e Dicionários
 
-- [ ] **Task 4.1**: Criar diagramas de classes (`docs/diagrams/dcl-estrutura-servicos.md`)
+- [x] **Task 4.1**: Criar diagramas de classes (`docs/diagrams/dcl-estrutura-servicos.md`)
   - **Descrição**: Diagrama de classes mostrando a hierarquia de serviços (ICepServiceControl, implementações, BaseService, CepService). Fontes: DIAGRAMAS-FALLBACK.md, FALLBACK_DIAGRAMS.md.
   - **Acceptance criteria**:
     - [ ] Diagrama Mermaid de classes com todas as interfaces e implementações
@@ -233,7 +233,7 @@ A ordem de execução dos requisitos segue a prioridade (Alta → Média) e depe
   - **Files likely touched**: `docs/diagrams/dcl-estrutura-servicos.md`
   - **Estimated scope**: S (1 arquivo)
 
-- [ ] **Task 4.2**: Criar diagrama de integração (`docs/diagrams/min-fluxo-fallback.md`)
+- [x] **Task 4.2**: Criar diagrama de integração (`docs/diagrams/min-fluxo-fallback.md`)
   - **Descrição**: Diagrama de sequência mostrando o fluxo de fallback entre os 4 provedores.
   - **Acceptance criteria**:
     - [ ] Diagrama Mermaid de sequência com fluxo completo
@@ -242,18 +242,18 @@ A ordem de execução dos requisitos segue a prioridade (Alta → Média) e depe
   - **Files likely touched**: `docs/diagrams/min-fluxo-fallback.md`
   - **Estimated scope**: S (1 arquivo)
 
-- [ ] **Task 4.3**: Criar dicionário de dados (`docs/requirement/did/did-models.md`)
+- [x] **Task 4.3**: Criar dicionário de dados (`docs/requirement/did/did-models-resposta.md`) — artefato entregue com este nome
   - **Descrição**: Dicionário de dados para os models do sistema (CepContainer, CepResult, BrasilApiResponse, AwesomeApiResponse, CepMessages).
   - **Acceptance criteria**:
     - [ ] Todos os models documentados com campos, tipos e descrições
     - [ ] Mapeamento entre campos das APIs externas e modelos internos
   - **Dependencies**: Tasks 2.2, 3.1
-  - **Files likely touched**: `docs/requirement/did/did-models.md`
+  - **Files likely touched**: `docs/requirement/did/did-models-resposta.md`
   - **Estimated scope**: S (1-2 arquivos)
 
 #### Wave 5: TOC Raiz e Extras
 
-- [ ] **Task 5.1**: Criar `docs/README.md` (TOC raiz)
+- [x] **Task 5.1**: Criar `docs/README.md` (TOC raiz)
   - **Descrição**: Índice navegável de toda a documentação, com links para todos os artefatos, status, versão e data.
   - **Acceptance criteria**:
     - [ ] Links para todas as áreas da estrutura
@@ -264,7 +264,7 @@ A ordem de execução dos requisitos segue a prioridade (Alta → Média) e depe
   - **Files likely touched**: `docs/README.md`
   - **Estimated scope**: M (1 arquivo, mas consolida todos)
 
-- [ ] **Task 5.2**: Criar `docs/extras/` e migrar conteúdos não-estruturados
+- [x] **Task 5.2**: Criar `docs/extras/` e migrar conteúdos não-estruturados
   - **Descrição**: Mover para `docs/extras/` os conteúdos originais que não se enquadram nos templates padrão (checklists operacionais, dashboards de status, roadmaps). Manter como referência histórica.
   - **Acceptance criteria**:
     - [ ] Arquivos selecionados copiados para `docs/extras/` antes da deleção
@@ -275,7 +275,7 @@ A ordem de execução dos requisitos segue a prioridade (Alta → Média) e depe
 
 #### Wave 6: Deleção dos Originais e Validação Final
 
-- [ ] **Task 6.1**: Deletar os 29 arquivos originais de `/docs/`
+- [x] **Task 6.1**: Deletar os 29 arquivos originais de `/docs/`
   - **Descrição**: Após confirmação de que todos os novos artefatos estão criados e o TOC raiz está completo, deletar os 29 arquivos originais.
   - **Acceptance criteria**:
     - [ ] Os 29 arquivos listados não existem mais em `/docs/`
@@ -284,7 +284,7 @@ A ordem de execução dos requisitos segue a prioridade (Alta → Média) e depe
   - **Files likely touched**: Nenhum (deleção dos 29)
   - **Estimated scope**: XS (operação de deleção)
 
-- [ ] **Task 6.2**: Validação final — build + testes + integridade dos links
+- [x] **Task 6.2**: Validação final — build + testes + integridade dos links
   - **Descrição**: Executar `dotnet build` e `dotnet test` para garantir que a documentação não quebrou o build. Verificar integridade dos links no TOC raiz.
   - **Acceptance criteria**:
     - [ ] `dotnet build` passa sem erros ou warnings
@@ -293,6 +293,15 @@ A ordem de execução dos requisitos segue a prioridade (Alta → Média) e depe
   - **Dependencies**: Task 6.1
   - **Files likely touched**: Nenhum (validação)
   - **Estimated scope**: XS
+
+### Evidência de Conclusão (v1.5.0)
+
+- Waves 3–6 concluídas: artefatos presentes em `docs/requirement/`, `docs/diagrams/`, `docs/extras/` e `docs/README.md`.
+- `docs/README.md`: 38 links relativos verificados, **0 quebrados** (script de verificação local).
+- Os 29 arquivos originais não existem mais na raiz de `docs/` (restam apenas os 6 artefatos canônicos).
+- `dotnet build Sirb.CepBrasil.slnx -c Release` → **0 avisos, 0 erros**, 4 TFMs (net8.0–net11.0).
+- `dotnet test Sirb.CepBrasil.slnx -c Release --no-build` → **419 testes** aprovados em net8.0/net9.0/net10.0/net11.0.
+- `dotnet test Sirb.CepBrasil.Test/Sirb.CepBrasil.Test.csproj -c Release -f net8.0 --no-build /p:CollectCoverage=true /p:CoverletOutputFormat=opencover` → **100% de cobertura** (linha, branch e método).
 
 ### Sizing Summary
 

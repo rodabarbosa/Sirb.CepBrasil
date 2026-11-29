@@ -270,14 +270,14 @@ Funcionalidade: Validação de CEP
 
 | Categoria | Requisito | Métrica/Critério |
 |-----------|-----------|------------------|
-| Desempenho | A validação de CEP deve executar em menos de 10ms para qualquer entrada válida ou inválida | Tempo de execução < 10ms (regex compilado + validação de string) |
-| Desempenho | Regex compilados devem ser estáticos e reutilizados entre chamadas | RegexOptions.Compiled + TimeSpan de 15s |
+| Desempenho | A validação de CEP deve executar em menos de 10ms para qualquer entrada válida ou inválida | Tempo de execução < 10ms (verificação manual de string, sem regex) |
+| Desempenho | Operações de string em hot paths não devem alocar objetos desnecessários | `char.IsDigit` + `string.Create`; sem regex desde v1.5.0 |
 | Segurança | Toda entrada deve ser validada antes do processamento | Nulos, vazios e espaços rejeitados com ArgumentNullException |
 | Segurança | Caracteres não numéricos rejeitados | ServiceException com mensagem padrão |
 | Manutenibilidade | 100% de cobertura de testes | Cobertura medida via Coverlet |
 | Manutenibilidade | 100% de documentação XML em inglês | Tags <summary>, <param>, <returns>, <exception>, <example> |
 | Confiabilidade | Validação deve ser deterministic: mesma entrada → mesmo resultado | Função pura, sem estado externo |
-| Compatibilidade | Funcionar em .NET 8, 9 e 10 | Build multi-target no CI |
+| Compatibilidade | Funcionar em .NET 8, 9, 10 e 11 | Build multi-target no CI (`LangVersion 12.0`) |
 
 ---
 
@@ -286,7 +286,7 @@ Funcionalidade: Validação de CEP
 **Não aplicável.** Projeto é uma biblioteca .NET sem interface de usuário. Nenhum wireframe ou padrão visual é necessário.
 
 ```
-⏳ PENDENTE [Fase 3 — Design] — N/A: Biblioteca .NET sem interface de usuário.
+✅ N/A justificado [Fase 3 — Design]: Biblioteca .NET sem interface de usuário.
 ```
 
 ---
@@ -296,7 +296,7 @@ Funcionalidade: Validação de CEP
 **Não aplicável.** A validação de CEP é uma operação puramente local (validação de formato de string em memória) — não envolve chamadas de API, banco de dados ou integrações externas.
 
 ```
-⏳ PENDENTE [Fase 3 — Dados] — N/A: Requisito não envolve banco de dados ou endpoints de API.
+✅ N/A justificado [Fase 3 — Dados]: Requisito não envolve banco de dados ou endpoints de API.
 ```
 
 ---
@@ -306,7 +306,7 @@ Funcionalidade: Validação de CEP
 | ID | Requisito | Descrição do Risco | Probabilidade | Impacto | Score | Nível | Mitigação | Status |
 |----|-----------|-------------------|---------------|---------|-------|-------|-----------|--------|
 | RSK-007 | req-0001 | CEP inválido aceito pela validação (ex.: "00000000" tem 8 dígitos mas não existe em nenhum provedor) | A (4) — Alta | B (2) — Baixo | 8 | 🟡 Médio | Validação de formato rejeita caracteres inválidos, comprimento incorreto e hífens mal posicionados. O fallback tenta todos os provedores para confirmar inexistência. | 🟢 Aceito (comportamento documentado) |
-| RSK-011 | req-0001 | Regex com complexidade excessiva causando DoS (ReDoS) em entradas maliciosamente longas | B (2) — Baixa | M (3) — Médio | 6 | 🟡 Médio | Regex compilados com `RegexOptions.Compiled` e timeout de 15s. Validação de comprimento antes do regex. | 🟢 Aceito (mitigado) |
+| RSK-011 | req-0001 | Regex com complexidade excessiva causando DoS (ReDoS) em entradas maliciosamente longas | B (2) — Baixa | M (3) — Médio | 6 | 🟡 Médio | Desde v1.5.0 `CepExtension` não usa regex: validação manual por `char.IsDigit` e comprimento fixo (8/9). Risco eliminado. | 🟢 Aceito (eliminado) |
 | RSK-012 | req-0001 | ArgumentNullException não tratada pelo consumidor da biblioteca | M (3) — Média | B (2) — Baixo | 6 | 🟡 Médio | Comportamento documentado nas XML docs e nesta especificação. Exceção esperada e justificada. | 🟢 Aceito (comportamento esperado) |
 
 ---

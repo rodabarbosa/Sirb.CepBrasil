@@ -206,7 +206,7 @@
 - **Nomenclatura:**
   - Classes/métodos públicos: **PascalCase**
   - Parâmetros/variáveis locais: **camelCase**
-  - Constantes: **PascalCase** (ex.: `DefaultTimeoutMilliseconds`)
+  - Constantes: **PascalCase** (ex.: `DefaultMilliseconds` em `CepTimeout`)
   - Propriedades estáticas: **PascalCase** (ex.: `SerializerOptions`)
 
 ### 7.2 Multi-target

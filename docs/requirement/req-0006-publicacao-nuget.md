@@ -286,7 +286,7 @@ Funcionalidade: Publicação Automática no NuGet
 **Não aplicável.** Requisito de CI/CD — não envolve interface de usuário.
 
 ```
-⏳ PENDENTE [Fase 3 — Design] — N/A: Requisito de pipeline CI/CD sem interface de usuário.
+✅ N/A justificado [Fase 3 — Design]: Requisito de pipeline CI/CD sem interface de usuário.
 ```
 
 ---
@@ -296,7 +296,7 @@ Funcionalidade: Publicação Automática no NuGet
 **Não aplicável.** O pipeline de CI/CD opera exclusivamente no ambiente do GitHub Actions — não envolve chamadas de API da aplicação ou banco de dados.
 
 ```
-⏳ PENDENTE [Fase 3 — Dados] — N/A: Requisito não envolve banco de dados ou endpoints de API da aplicação.
+✅ N/A justificado [Fase 3 — Dados]: Requisito não envolve banco de dados ou endpoints de API da aplicação.
 ```
 
 ### Integrações Externas do Pipeline
@@ -368,7 +368,7 @@ Funcionalidade: Publicação Automática no NuGet
 | Item | Referência |
 |------|------------|
 | Workflow CI/CD | `.github/workflows/publish_nuget.yml` (118 linhas) |
-| Projeto Sirb.CepBrasil | `Sirb.CepBrasil/Sirb.CepBrasil.csproj` (multi-target net8.0;net9.0;net10.0) |
+| Projeto Sirb.CepBrasil | `Sirb.CepBrasil/Sirb.CepBrasil.csproj` (multi-target net8.0;net9.0;net10.0;net11.0, C# 12) |
 | Projeto de testes | `Sirb.CepBrasil.Test/Sirb.CepBrasil.Test.csproj` |
 | Documento técnico | `docs/requirement/tec/tec-req-0006-publicacao-nuget.md` |
 | APF | `docs/requirement/apf/apf-req-0006.md` |

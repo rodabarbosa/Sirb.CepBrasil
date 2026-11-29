@@ -53,7 +53,7 @@
 ### 2.2 Configuração do Projeto
 
 **Sirb.CepBrasil.csproj** (destaques):
-- `<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>`
+- `<TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>` (com `<LangVersion>12.0</LangVersion>` em todos os alvos)
 - `<GenerateDocumentationFile>true</GenerateDocumentationFile>`
 - `<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>`
 - `<NeutralLanguage>pt-BR</NeutralLanguage>`

@@ -8,13 +8,13 @@ namespace Sirb.CepBrasil.Extensions;
 /// Provides extension methods for JSON serialization and deserialization.
 /// Uses System.Text.Json with project-standard settings.
 /// </summary>
-static public class JsonExtension
+public static class JsonExtension
 {
     /// <summary>
     /// Default JSON serialization settings for the project.
     /// It ignores null properties, is case-insensitive for property names and uses camelCase naming.
     /// </summary>
-    static private readonly JsonSerializerOptions _serializerOptions = new()
+    private static readonly JsonSerializerOptions _serializerOptions = new()
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         PropertyNameCaseInsensitive = true,
@@ -38,7 +38,7 @@ static public class JsonExtension
     /// // Result: {"logradouro":"Rua A","cidade":"São Paulo"}
     /// </code>
     /// </example>
-    static public string ToJson(this object value)
+    public static string ToJson(this object value)
     {
         ArgumentNullException.ThrowIfNull(value);
 
@@ -71,7 +71,7 @@ static public class JsonExtension
     /// // Result: CepResult { Logradouro = "Rua A", Cidade = "São Paulo" }
     /// </code>
     /// </example>
-    static public T FromJson<T>(this string value)
+    public static T FromJson<T>(this string value)
     {
         ArgumentNullException.ThrowIfNull(value);
 

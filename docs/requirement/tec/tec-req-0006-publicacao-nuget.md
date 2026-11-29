@@ -133,14 +133,15 @@ O arquivo `Sirb.CepBrasil/Sirb.CepBrasil.csproj` contém as seguintes propriedad
 
 ```xml
 <PropertyGroup>
-  <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+  <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+  <LangVersion>12.0</LangVersion>
   <PackageId>Sirb.CepBrasil</PackageId>
-  <PackageVersion>1.4.0</PackageVersion>
+  <PackageVersion>1.5.0</PackageVersion>
   <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-  <Version>1.4.0</Version>
+  <Version>1.5.0</Version>
   <Authors>Rodrigo Araujo Barbosa</Authors>
-  <Description>Biblioteca .NET para consulta de endereços brasileiros através do CEP...</Description>
-  <PackageTags>CEP endereço endereco logradouro zipcode brasil viacep</PackageTags>
+  <Description>Biblioteca .NET para consulta de endereços brasileiros por CEP, com fallback entre BrasilAPI, ViaCEP, AwesomeAPI e OpenCEP. / .NET library for Brazilian address lookup by postal code (CEP), with automatic fallback across BrasilAPI, ViaCEP, AwesomeAPI and OpenCEP.</Description>
+  <PackageTags>CEP endereço endereco logradouro zipcode brasil viacep brasilapi awesomeapi opencep</PackageTags>
   <PackageLicenseExpression>MIT</PackageLicenseExpression>
   <RepositoryUrl>https://github.com/rodabarbosa/CepBrasil</RepositoryUrl>
   <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -169,7 +170,7 @@ on:
   workflow_dispatch:          # Manual: via GitHub Actions UI
     inputs:
       version:
-        description: 'Version to publish (e.g., 1.4.0)'
+        description: 'Version to publish (e.g., 1.5.0)'
         required: true
         type: string
 ```
@@ -308,7 +309,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to publish (e.g., 1.4.0)'
+        description: 'Version to publish (e.g., 1.5.0)'
         required: true
         type: string
 ```

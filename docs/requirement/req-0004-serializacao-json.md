@@ -308,7 +308,7 @@ Funcionalidade: Serialização/Desserialização JSON
 **Não aplicável.** Projeto é uma biblioteca .NET sem interface de usuário. Nenhum wireframe ou padrão visual é necessário.
 
 ```
-⏳ PENDENTE [Fase 3 — Design] — N/A: Biblioteca .NET sem interface de usuário.
+✅ N/A justificado [Fase 3 — Design]: Biblioteca .NET sem interface de usuário.
 ```
 
 ---
@@ -318,7 +318,7 @@ Funcionalidade: Serialização/Desserialização JSON
 **Não aplicável diretamente.** A serialização JSON é utilizada **durante** a comunicação com APIs externas (documentadas no req-0002). Os modelos de resposta (`BrasilApiResponse`, `AwesomeApiResponse`) são consumidos pelos serviços `BrasilApiService`, `AwesomeApiService`, `ViaCepService` e `OpenCepService`.
 
 ```
-⏳ PENDENTE [Fase 3 — Dados] — Ver req-0002 para documentação das APIs dos provedores.
+✅ N/A justificado [Fase 3 — Dados] — APIs dos provedores documentadas em req-0002 (`docs/requirement/api/`).
 ```
 
 ---

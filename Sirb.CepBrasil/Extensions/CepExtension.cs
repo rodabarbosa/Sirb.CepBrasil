@@ -1,18 +1,15 @@
 using System;
-using System.Text.RegularExpressions;
 
 namespace Sirb.CepBrasil.Extensions;
 
 /// <summary>
 /// Extensions for manipulating and validating Brazilian postal codes (CEP).
 /// </summary>
-static public class CepExtension
+public static class CepExtension
 {
     private const int CepLengthWithoutMask = 8;
     private const int CepLengthWithMask = 9;
-    static private readonly Regex _removeNonDigitsRegex = new(@"[^\d]", RegexOptions.Compiled, TimeSpan.FromSeconds(15));
-    static private readonly Regex _cepFormatRegex = new(@"^(\d{5})(\d{3})$", RegexOptions.Compiled, TimeSpan.FromSeconds(15));
-    static private readonly Regex _cepValidationRegex = new(@"^\d{5}-?\d{3}$", RegexOptions.Compiled, TimeSpan.FromSeconds(15));
+    private const int MaskPosition = 5;
 
     /// <summary>
     /// Removes the CEP mask, keeping only numeric digits.
@@ -30,12 +27,30 @@ static public class CepExtension
     /// // Result: "01310100"
     /// </code>
     /// </example>
-    static public string RemoveMask(this string value)
+    public static string RemoveMask(this string value)
     {
         if (string.IsNullOrWhiteSpace(value))
             return value;
 
-        return _removeNonDigitsRegex.Replace(value, string.Empty);
+        var digitCount = 0;
+        foreach (var character in value)
+        {
+            if (char.IsDigit(character))
+                digitCount++;
+        }
+
+        if (digitCount == value.Length)
+            return value;
+
+        return string.Create(digitCount, value, static (destination, source) =>
+        {
+            var index = 0;
+            foreach (var character in source)
+            {
+                if (char.IsDigit(character))
+                    destination[index++] = character;
+            }
+        });
     }
 
     /// <summary>
@@ -55,17 +70,16 @@ static public class CepExtension
     /// // Result: "01310-100"
     /// </code>
     /// </example>
-    static public string CepMask(this string value)
+    public static string CepMask(this string value)
     {
         if (string.IsNullOrWhiteSpace(value))
             return value;
 
         var cleanValue = value.RemoveMask();
 
-        if (cleanValue.Length != CepLengthWithoutMask)
-            return value;
-
-        return _cepFormatRegex.Replace(cleanValue, "$1-$2");
+        return cleanValue.Length == CepLengthWithoutMask
+            ? cleanValue.Insert(MaskPosition, "-")
+            : value;
     }
 
     /// <summary>
@@ -85,18 +99,24 @@ static public class CepExtension
     /// var invalid2 = "abcde-fgh".IsValidCep(); // False
     /// </code>
     /// </example>
-    static public bool IsValidCep(this string value)
+    public static bool IsValidCep(this string value)
     {
         if (string.IsNullOrWhiteSpace(value))
             return false;
 
         var trimmedValue = value.Trim();
 
-        // Verifica comprimento básico primeiro
-        if (trimmedValue.Length != CepLengthWithoutMask && trimmedValue.Length != CepLengthWithMask)
-            return false;
+        if (trimmedValue.Length == CepLengthWithoutMask)
+            return AreDigits(trimmedValue, 0, CepLengthWithoutMask);
 
-        return _cepValidationRegex.IsMatch(trimmedValue);
+        if (trimmedValue.Length == CepLengthWithMask)
+        {
+            return trimmedValue[MaskPosition] == '-'
+                && AreDigits(trimmedValue, 0, MaskPosition)
+                && AreDigits(trimmedValue, MaskPosition + 1, 3);
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -112,7 +132,7 @@ static public class CepExtension
     /// // Result: "01310100"
     /// </code>
     /// </example>
-    static public string GetDigitsOnly(this string value)
+    public static string GetDigitsOnly(this string value)
     {
         return value.RemoveMask();
     }
@@ -137,13 +157,12 @@ static public class CepExtension
     /// // Result: "" (empty string)
     /// </code>
     /// </example>
-    static public string Format(this string value)
+    public static string Format(this string value)
     {
         if (!value.IsValidCep())
             return string.Empty;
 
-        var cleanValue = value.RemoveMask();
-        return _cepFormatRegex.Replace(cleanValue, "$1-$2");
+        return value.RemoveMask().Insert(MaskPosition, "-");
     }
 
     /// <summary>
@@ -162,11 +181,19 @@ static public class CepExtension
     /// // Result: null
     /// </code>
     /// </example>
-    static public string Normalize(this string value)
+    public static string Normalize(this string value)
     {
-        if (!value.IsValidCep())
-            return null;
+        return value.IsValidCep() ? value.RemoveMask() : null;
+    }
 
-        return value.RemoveMask();
+    private static bool AreDigits(string value, int startIndex, int count)
+    {
+        for (var index = startIndex; index < startIndex + count; index++)
+        {
+            if (!char.IsDigit(value[index]))
+                return false;
+        }
+
+        return true;
     }
 }

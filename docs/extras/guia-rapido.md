@@ -2,6 +2,9 @@
 
 > Guia rápido para começar a implementação do fluxo de fallback
 
+
+> **📌 Documento histórico (v1.4.0):** descreve a implementação original do fallback, já concluída. Estado atual e verificações em [`AGENTS.md`](../../AGENTS.md), [`README.md`](../../README.md) e [`docs/README.md`](../README.md). Guias com `.github/FALLBACK_*.md` não existem mais; use `docs/requirement/tec/tec-req-0002-busca-endereco-fallback.md` e `docs/diagrams/`.
+
 ## ⚡ Em 5 Minutos
 
 ### 1. Entenda o Fluxo

@@ -259,11 +259,15 @@ static async protected Task<T> GetResponseAsync<T>(
         .ReadAsStringAsync(cancellationToken)
         .ConfigureAwait(false);
 
-    var errorMessage = string.IsNullOrWhiteSpace(responseString)
+    throw new ServiceException(GetDeserializationErrorMessage(responseString));
+}
+
+// Isolado para permitir teste das duas mensagens sem depender de HTTP.
+internal static string GetDeserializationErrorMessage(string responseString)
+{
+    return string.IsNullOrWhiteSpace(responseString)
         ? "The service returned an empty or null response."
         : $"Failed to deserialize response: {responseString}";
-
-    throw new ServiceException(errorMessage);
 }
 ```
 

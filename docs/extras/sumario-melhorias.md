@@ -1,5 +1,8 @@
 # 🎉 Sumário Completo - Melhorias do Projeto Sirb.CepBrasil
 
+
+> **📌 Documento histórico (v1.4.0):** descreve a implementação original do fallback, já concluída. Estado atual e verificações em [`AGENTS.md`](../../AGENTS.md), [`README.md`](../../README.md) e [`docs/README.md`](../README.md). Guias com `.github/FALLBACK_*.md` não existem mais; use `docs/requirement/tec/tec-req-0002-busca-endereco-fallback.md` e `docs/diagrams/`.
+
 ## 📊 Visão Geral
 
 Implementadas melhorias significativas em **3 componentes principais** do projeto, totalizando:

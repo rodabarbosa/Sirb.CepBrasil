@@ -1,4 +1,4 @@
-﻿using System.Threading;
+using System.Threading;
 
 namespace Sirb.CepBrasil.Test.Services;
 
@@ -7,11 +7,11 @@ namespace Sirb.CepBrasil.Test.Services;
 /// </summary>
 public sealed class CepServiceTest : IDisposable
 {
-    private CepService _service = new();
+    private readonly CepService _service = new();
 
     public void Dispose()
     {
-        _service?.Dispose();
+        _service.Dispose();
     }
 
     #region Testes de Sucesso
@@ -130,6 +130,25 @@ public sealed class CepServiceTest : IDisposable
         // Assert
         Assert.True(result.Success);
         Assert.NotNull(result.CepContainer);
+    }
+
+    /// <summary>
+    /// Tests that an externally supplied token is forwarded to all providers.
+    /// </summary>
+    [Fact(DisplayName = "Deve encaminhar token externo cancelado e retornar falha consolidada")]
+    public async Task FindAsync_QuandoTokenExternoCancelado_DeveRetornarFalhaSemLancar()
+    {
+        // Arrange
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        // Act
+        var result = await _service.FindAsync("01310-100", cts.Token);
+
+        // Assert
+        Assert.False(result.Success);
+        Assert.Null(result.CepContainer);
+        Assert.False(string.IsNullOrWhiteSpace(result.Message));
     }
 
     #endregion

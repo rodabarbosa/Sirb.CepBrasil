@@ -1,5 +1,6 @@
-﻿using Sirb.CepBrasil.Exceptions;
+using Sirb.CepBrasil.Exceptions;
 using Sirb.CepBrasil.Extensions;
+using Sirb.CepBrasil.Helpers;
 using Sirb.CepBrasil.Interfaces;
 using Sirb.CepBrasil.Models;
 using Sirb.CepBrasil.Validations;
@@ -55,18 +56,18 @@ internal sealed class ViaCepService(HttpClient httpClient) : BaseService(httpCli
     /// }
     /// </code>
     /// </example>
-    async public Task<CepContainer> FindAsync(string cep, CancellationToken cancellationToken)
+    public async Task<CepContainer> FindAsync(string cep, CancellationToken cancellationToken)
     {
         CepValidation.Validate(cep);
 
-        using var cts = GetCancellationTokenSource(cancellationToken);
+        using var cts = CepTimeout.CreateSource(cancellationToken);
         var effectiveToken = cts?.Token ?? cancellationToken;
 
         var cleanCep = cep.RemoveMask();
         var url = BuildRequestUrl(cleanCep);
-        var request = CreateRequestMessage(url);
+        using var request = CreateRequestMessage(url);
 
-        var response = await ExecuteRequestAsync(request, effectiveToken)
+        using var response = await ExecuteRequestAsync(request, effectiveToken)
             .ConfigureAwait(false);
 
         var result = await GetResponseAsync<CepContainer>(response, effectiveToken)
@@ -84,7 +85,7 @@ internal sealed class ViaCepService(HttpClient httpClient) : BaseService(httpCli
     /// <example>
     /// For CEP "83040040", returns: "https://viacep.com.br/ws/83040040/json"
     /// </example>
-    static private string BuildRequestUrl(string cep)
+    private static string BuildRequestUrl(string cep)
     {
         return $"{ViaCepBaseUrl}/{cep}/{JsonFormat}";
     }

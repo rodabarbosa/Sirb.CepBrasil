@@ -1,31 +1,31 @@
-﻿using Sirb.CepBrasil.Extensions;
+using Sirb.CepBrasil.Extensions;
+using Sirb.CepBrasil.Helpers;
 using Sirb.CepBrasil.Interfaces;
 using Sirb.CepBrasil.Models;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace Sirb.CepBrasil.Services;
 
-    /// <summary>
-    /// Primary service to query Brazilian postal codes (CEP) using an automatic fallback strategy.
-    /// </summary>
-    /// <remarks>
-    /// Implements fallback between multiple providers in the following order:
-    /// 1. BrasilAPI
-    /// 2. ViaCEP
-    /// 3. AwesomeAPI
-    /// 4. OpenCEP
-    ///
-    /// Returns the first successful result. If no provider finds the CEP, the method returns a
-    /// <see cref="CepResult"/> with Success = false and a consolidated error message.
-    /// </remarks>
+/// <summary>
+/// Primary service to query Brazilian postal codes (CEP) using an automatic fallback strategy.
+/// </summary>
+/// <remarks>
+/// Implements fallback between multiple providers in the following order:
+/// 1. BrasilAPI
+/// 2. ViaCEP
+/// 3. AwesomeAPI
+/// 4. OpenCEP
+///
+/// Returns the first successful result. If no provider finds the CEP, the method returns a
+/// <see cref="CepResult"/> with Success = false and a consolidated error message.
+/// </remarks>
 public sealed class CepService : ICepService, IDisposable
 {
-    private const int DefaultTimeoutMilliseconds = 30000;
-
     private readonly HttpClient _httpClient;
     private readonly bool _httpClientSelfCreated;
 
@@ -100,10 +100,10 @@ public sealed class CepService : ICepService, IDisposable
     /// </example>
     public async Task<CepResult> FindAsync(string cep, CancellationToken cancellationToken)
     {
-        using var cts = GetCancellationTokenSource(cancellationToken);
+        using var cts = CepTimeout.CreateSource(cancellationToken);
         var effectiveToken = cts?.Token ?? cancellationToken;
 
-        var message = string.Empty;
+        var message = new StringBuilder();
         foreach (var service in _services)
         {
             try
@@ -117,11 +117,11 @@ public sealed class CepService : ICepService, IDisposable
             }
             catch (Exception e)
             {
-                message += $"{e.AllMessages() ?? string.Empty} ";
+                message.Append(e.AllMessages()).Append(' ');
             }
         }
 
-        return new CepResult(false, null, message.TrimEnd());
+        return new CepResult(false, null, message.ToString().TrimEnd());
     }
 
     /// <summary>
@@ -134,24 +134,9 @@ public sealed class CepService : ICepService, IDisposable
     public void Dispose()
     {
         if (_httpClientSelfCreated)
-            _httpClient?.Dispose();
+            _httpClient.Dispose();
 
         _services.Clear();
-    }
-
-    /// <summary>
-    /// Creates a <see cref="CancellationTokenSource"/> with a default timeout when the provided token does not have one.
-    /// </summary>
-    /// <param name="cancellationToken">The original cancellation token.</param>
-    /// <returns>
-    /// A <see cref="CancellationTokenSource"/> with a default 30-second timeout when <paramref name="cancellationToken"/>
-    /// equals <see cref="CancellationToken.None"/>; otherwise, returns <c>null</c> to indicate the caller's token should be used.
-    /// </returns>
-    private static CancellationTokenSource GetCancellationTokenSource(CancellationToken cancellationToken)
-    {
-        return cancellationToken == CancellationToken.None
-            ? new CancellationTokenSource(DefaultTimeoutMilliseconds)
-            : null;
     }
 
     /// <summary>

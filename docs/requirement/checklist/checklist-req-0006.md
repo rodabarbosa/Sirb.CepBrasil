@@ -72,7 +72,7 @@ Este artefato é o **gate de qualidade final** do `req-0006` / `tec-req-0006`, e
 | # | Verificação | Resultado | Evidência/Seção | Ação corretiva |
 | - | ----------- | --------- | --------------- | -------------- |
 | 4.1 | Links para artefatos funcionam | Pass | Todos os caminhos relativos são válidos (req-0006, tec-req-0006, apf-req-0006, risk-matrix, constituicao) | Nenhuma |
-| 4.2 | Sem campos "TBD", "a definir" ou placeholders órfãos | Pass | Nenhum placeholder órfão; ⏳ PENDENTE usado conforme padrão para N/A | Nenhuma |
+| 4.2 | Sem campos "TBD", "a definir" ou placeholders órfãos | Pass | Nenhum placeholder órfão; N/A justificado conforme padrão | Nenhuma |
 | 4.3 | Identificador `XXXX` consistente em todos os artefatos vinculados | Pass | 0006 consistente em req, tec-req, apf, analise, checklist | Nenhuma |
 | 4.4 | Versão do requisito referenciada quando artefatos correlatos têm versão diferente | Pass | Versões explicitamente listadas na análise cross-artifact | Nenhuma |
 | 4.5 | Seção "Artefatos relacionados" lista impactos em ambos os sentidos | Pass | Seção 4 lista documentos que impactam e são impactados | Nenhuma |

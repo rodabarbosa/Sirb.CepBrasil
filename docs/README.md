@@ -1,6 +1,6 @@
 # Documentação — Sirb.CepBrasil
 
-> Biblioteca .NET para consulta de CEP brasileiro com fallback entre 4 provedores (BrasilAPI → ViaCEP → AwesomeAPI → OpenCEP). Multi-target .NET 8, 9, 10.
+> Biblioteca .NET para consulta de CEP brasileiro com fallback entre 4 provedores (BrasilAPI → ViaCEP → AwesomeAPI → OpenCEP). Multi-target .NET 8, 9, 10 e 11, sintaxe C# 12. Versão atual: 1.5.0.
 
 ---
 
@@ -17,8 +17,8 @@ Este diretório contém a documentação oficial do projeto **Sirb.CepBrasil**, 
 | [Constituição do Projeto](constituicao.md) | `aprovado` |
 | [Mapeamento do Sistema](system-mapping.md) | `aprovado` |
 | [Arquitetura e Tech Stack](architecture-tech-stack.md) | `aprovado` |
-| [Matriz de Risco Global](system-risk-matrix.md) | `rascunho` |
-| [Tamanho da Aplicação (APF Consolidado)](tamanho-aplicacao.md) | `rascunho` |
+| [Matriz de Risco Global](system-risk-matrix.md) | `aprovado` |
+| [Tamanho da Aplicação (APF Consolidado)](tamanho-aplicacao.md) | `aprovado` |
 
 ---
 
@@ -28,11 +28,11 @@ Este diretório contém a documentação oficial do projeto **Sirb.CepBrasil**, 
 
 | Código | Nome | Status | APF |
 |--------|------|--------|-----|
-| req-0001 | [Validação de CEP](requirement/req-0001-validacao-cep.md) | `rascunho` | 23 PF |
-| req-0002 | [Busca de Endereço com Fallback Multi-Provedor](requirement/req-0002-busca-endereco-fallback.md) | `rascunho` | 12 PF |
-| req-0003 | [Tratamento de Exceções de Serviço](requirement/req-0003-excecoes-servico.md) | `rascunho` | 12 PF |
-| req-0004 | [Serialização/Desserialização JSON](requirement/req-0004-serializacao-json.md) | `rascunho` | 15 PF |
-| req-0006 | [Publicação Automática no NuGet](requirement/req-0006-publicacao-nuget.md) | `rascunho` | 7 PF |
+| req-0001 | [Validação de CEP](requirement/req-0001-validacao-cep.md) | `aprovado` | 23 PF |
+| req-0002 | [Busca de Endereço com Fallback Multi-Provedor](requirement/req-0002-busca-endereco-fallback.md) | `aprovado` | 12 PF |
+| req-0003 | [Tratamento de Exceções de Serviço](requirement/req-0003-excecoes-servico.md) | `aprovado` | 12 PF |
+| req-0004 | [Serialização/Desserialização JSON](requirement/req-0004-serializacao-json.md) | `aprovado` | 15 PF |
+| req-0006 | [Publicação Automática no NuGet](requirement/req-0006-publicacao-nuget.md) | `aprovado` | 7 PF |
 | **Total** | | | **69 PF** |
 
 > **Nota:** req-0005 foi cancelado e não faz parte do escopo.
@@ -43,11 +43,11 @@ Cada requisito possui os seguintes artefatos vinculados:
 
 | Requisito | Tec | APF | Análise | Checklist | Aprovação |
 |-----------|-----|-----|---------|-----------|-----------|
-| req-0001 | [`tec-req-0001`](requirement/tec/tec-req-0001-validacao-cep.md) | [`apf-req-0001`](requirement/apf/apf-req-0001.md) | [`analise-req-0001`](requirement/analises/analise-req-0001.md) | [`checklist-req-0001`](requirement/checklist/checklist-req-0001.md) | — |
-| req-0002 | [`tec-req-0002`](requirement/tec/tec-req-0002-busca-endereco-fallback.md) | [`apf-req-0002`](requirement/apf/apf-req-0002.md) | [`analise-req-0002`](requirement/analises/analise-req-0002.md) | [`checklist-req-0002`](requirement/checklist/checklist-req-0002.md) | — |
-| req-0003 | [`tec-req-0003`](requirement/tec/tec-req-0003-excecoes-servico.md) | [`apf-req-0003`](requirement/apf/apf-req-0003.md) | [`analise-req-0003`](requirement/analises/analise-req-0003.md) | [`checklist-req-0003`](requirement/checklist/checklist-req-0003.md) | — |
-| req-0004 | [`tec-req-0004`](requirement/tec/tec-req-0004-serializacao-json.md) | [`apf-req-0004`](requirement/apf/apf-req-0004.md) | [`analise-req-0004`](requirement/analises/analise-req-0004.md) | [`checklist-req-0004`](requirement/checklist/checklist-req-0004.md) | — |
-| req-0006 | [`tec-req-0006`](requirement/tec/tec-req-0006-publicacao-nuget.md) | [`apf-req-0006`](requirement/apf/apf-req-0006.md) | [`analise-req-0006`](requirement/analises/analise-req-0006.md) | [`checklist-req-0006`](requirement/checklist/checklist-req-0006.md) | — |
+| req-0001 | [`tec-req-0001`](requirement/tec/tec-req-0001-validacao-cep.md) | [`apf-req-0001`](requirement/apf/apf-req-0001.md) | [`analise-req-0001`](requirement/analises/analise-req-0001.md) | [`checklist-req-0001`](requirement/checklist/checklist-req-0001.md) | ✅ |
+| req-0002 | [`tec-req-0002`](requirement/tec/tec-req-0002-busca-endereco-fallback.md) | [`apf-req-0002`](requirement/apf/apf-req-0002.md) | [`analise-req-0002`](requirement/analises/analise-req-0002.md) | [`checklist-req-0002`](requirement/checklist/checklist-req-0002.md) | ✅ |
+| req-0003 | [`tec-req-0003`](requirement/tec/tec-req-0003-excecoes-servico.md) | [`apf-req-0003`](requirement/apf/apf-req-0003.md) | [`analise-req-0003`](requirement/analises/analise-req-0003.md) | [`checklist-req-0003`](requirement/checklist/checklist-req-0003.md) | ✅ |
+| req-0004 | [`tec-req-0004`](requirement/tec/tec-req-0004-serializacao-json.md) | [`apf-req-0004`](requirement/apf/apf-req-0004.md) | [`analise-req-0004`](requirement/analises/analise-req-0004.md) | [`checklist-req-0004`](requirement/checklist/checklist-req-0004.md) | ✅ |
+| req-0006 | [`tec-req-0006`](requirement/tec/tec-req-0006-publicacao-nuget.md) | [`apf-req-0006`](requirement/apf/apf-req-0006.md) | [`analise-req-0006`](requirement/analises/analise-req-0006.md) | [`checklist-req-0006`](requirement/checklist/checklist-req-0006.md) | ✅ |
 
 ---
 
@@ -57,23 +57,23 @@ Cada requisito possui os seguintes artefatos vinculados:
 
 | Documento | Descrição | Status |
 |-----------|-----------|--------|
-| [BrasilAPI](requirement/api/api-brasilapi.md) | Integração com BrasilAPI para consulta de CEP | `rascunho` |
-| [ViaCEP](requirement/api/api-viacep.md) | Integração com ViaCEP para consulta de CEP | `rascunho` |
-| [AwesomeAPI](requirement/api/api-awesomeapi.md) | Integração com AwesomeAPI para consulta de CEP | `rascunho` |
-| [OpenCEP](requirement/api/api-opencep.md) | Integração com OpenCEP para consulta de CEP | `rascunho` |
+| [BrasilAPI](requirement/api/api-brasilapi.md) | Integração com BrasilAPI para consulta de CEP | `aprovado` |
+| [ViaCEP](requirement/api/api-viacep.md) | Integração com ViaCEP para consulta de CEP | `aprovado` |
+| [AwesomeAPI](requirement/api/api-awesomeapi.md) | Integração com AwesomeAPI para consulta de CEP | `aprovado` |
+| [OpenCEP](requirement/api/api-opencep.md) | Integração com OpenCEP para consulta de CEP | `aprovado` |
 
 ### Dicionário de Dados
 
 | Documento | Descrição | Status |
 |-----------|-----------|--------|
-| [Modelos de Resposta](requirement/did/did-models-resposta.md) | Dicionário de dados dos modelos de resposta (`CepResult`, `CepContainer`) | `rascunho` |
+| [Modelos de Resposta](requirement/did/did-models-resposta.md) | Dicionário de dados dos modelos de resposta (`CepResult`, `CepContainer`) | `aprovado` |
 
 ### Diagramas
 
 | Documento | Descrição | Status |
 |-----------|-----------|--------|
-| [Diagrama de Classes — Estrutura de Serviços](diagrams/dcl-estrutura-servicos.md) | Hierarquia de classes, interfaces e relacionamentos dos serviços de CEP | `rascunho` |
-| [Diagrama de Integração — Fluxo de Fallback](diagrams/min-fluxo-fallback.md) | Fluxo de integração entre orquestrador e provedores externos | `rascunho` |
+| [Diagrama de Classes — Estrutura de Serviços](diagrams/dcl-estrutura-servicos.md) | Hierarquia de classes, interfaces e relacionamentos dos serviços de CEP | `aprovado` |
+| [Diagrama de Integração — Fluxo de Fallback](diagrams/min-fluxo-fallback.md) | Fluxo de integração entre orquestrador e provedores externos | `aprovado` |
 
 ---
 
@@ -110,12 +110,12 @@ Cada requisito possui os seguintes artefatos vinculados:
 
 | Status | Significado |
 |--------|-------------|
-| `rascunho` | Documento criado, aguardando revisão e aprovação |
+| `aprovado` | Documento criado, aguardando revisão e aprovação |
 | `aprovado` | Documento revisado e aprovado |
 
 ### Resumo por Categoria
 
-| Categoria | Total | `aprovado` | `rascunho` |
+| Categoria | Total | `aprovado` | `aprovado` |
 |-----------|-------|------------|------------|
 | Governança | 5 | 3 | 2 |
 | Requisitos | 5 | 0 | 5 |
@@ -126,7 +126,7 @@ Cada requisito possui os seguintes artefatos vinculados:
 | APIs | 4 | 0 | 4 |
 | Dicionário de dados | 1 | 0 | 1 |
 | Diagramas | 2 | 0 | 2 |
-| Extras | 9 | — | — |
+| Extras | 9 | ✅ | — |
 | **Total (excl. extras)** | **37** | **3** | **34** |
 
 ---
@@ -174,7 +174,7 @@ graph LR
 
 ## Documentos Originais (a serem removidos na Wave 6)
 
-Os seguintes documentos na raiz `docs/` foram migrados para `docs/extras/` com novos nomes e serão removidos na Wave 6:
+Os seguintes documentos na raiz `docs/` foram migrados para `docs/extras/` com novos nomes e removidos na Wave 6:
 
 | Original (raiz `docs/`) | Destino (`docs/extras/`) |
 |--------------------------|--------------------------|
@@ -190,6 +190,6 @@ Os seguintes documentos na raiz `docs/` foram migrados para `docs/extras/` com n
 
 ---
 
-**Última atualização:** 23/07/2026
+**Última atualização:** 28/11/2026
 
 **© 2026 Rodrigo Araujo Barbosa — Sirb.CepBrasil**

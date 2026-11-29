@@ -1,4 +1,6 @@
+using Sirb.CepBrasil.Exceptions;
 using Sirb.CepBrasil.Extensions;
+using Sirb.CepBrasil.Helpers;
 using Sirb.CepBrasil.Interfaces;
 using Sirb.CepBrasil.Models;
 using Sirb.CepBrasil.Validations;
@@ -47,19 +49,16 @@ internal sealed class BrasilApiService(HttpClient httpClient) : BaseService(http
 
         var cleanCep = cep.RemoveMask();
         var url = BuildRequestUrl(cleanCep);
-        var request = CreateRequestMessage(url);
+        using var request = CreateRequestMessage(url);
 
-        using var cts = GetCancellationTokenSource(cancellationToken);
+        using var cts = CepTimeout.CreateSource(cancellationToken);
         var effectiveToken = cts?.Token ?? cancellationToken;
 
-        var response = await ExecuteRequestAsync(request, effectiveToken)
+        using var response = await ExecuteRequestAsync(request, effectiveToken)
             .ConfigureAwait(false);
 
         var brasilApiResponse = await GetResponseAsync<BrasilApiResponse>(response, effectiveToken)
             .ConfigureAwait(false);
-
-        if (brasilApiResponse is null)
-            return null;
 
         return new CepContainer(
             brasilApiResponse.Uf,

@@ -41,7 +41,7 @@ O repositório contém **2 projetos principais**:
 
 ```
 Sirb.CepBrasil/
-├── Sirb.CepBrasil.csproj        ← Projeto multi-target (net8.0;net9.0;net10.0)
+├── Sirb.CepBrasil.csproj        ← Projeto multi-target (net8.0;net9.0;net10.0;net11.0)
 │
 ├── Interfaces/
 │   ├── ICepService.cs           ← Interface pública: FindAsync → Task<CepResult>
@@ -204,7 +204,7 @@ CepService.FindAsync()                    ← Ponto de entrada público
   │
   ├→ 3. Se sucesso (CepContainer != null) → Retorna new CepResult(true, response, null)
   ├→ 4. Se null → continue (próximo serviço)
-  ├→ 5. Se exceção → message += ex.AllMessages() + " "; continue
+  ├→ 5. Se exceção → message.Append(ex.AllMessages()).Append(' '); continue (StringBuilder)
   │
   └→ 6. Após o loop:
        ├→ Se encontrou → CepResult { Success = true }
@@ -235,9 +235,11 @@ classDiagram
         <<interface>>
         +FindAsync(cep, token) Task~CepContainer~
     }
+    class CepTimeout {
+        <<static>>
+        +CreateSource(token) CancellationTokenSource
+    }
     class BaseService {
-        #string Url
-        #GetCancellationTokenSource(token) CancellationTokenSource
         #CreateRequestMessage(url) HttpRequestMessage
         #ExecuteRequestAsync(request, token) Task~HttpResponseMessage~
         #GetResponseAsync~T~(response, token) Task~T~
@@ -338,7 +340,7 @@ Os seguintes documentos existem atualmente em `docs/` e contêm conteúdo histó
 ## 7. Evidências de Investigação
 
 - **Código-fonte revisado:** Todos os arquivos em `Sirb.CepBrasil/` e `Sirb.CepBrasil.Test/`.
-- **Configuração de projeto:** Multi-target confirmado no `.csproj` (`net8.0;net9.0;net10.0`).
+- **Configuração de projeto:** Multi-target confirmado no `.csproj` (`net8.0;net9.0;net10.0;net11.0`).
 - **Dependências:** Nenhuma dependência externa de produção; apenas `System.Net.Http` e `System.Text.Json`.
 - **Cobertura de testes:** 100% de cobertura em todos os componentes (verificado via relatórios `lcov.info`).
 - **Workflow CI/CD:** Pipeline de publicação NuGet no `.github/workflows/publish_nuget.yml`.

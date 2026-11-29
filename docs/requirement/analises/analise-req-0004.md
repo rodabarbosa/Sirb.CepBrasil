@@ -51,7 +51,7 @@ Artefatos considerados nesta análise:
 | 4 | Toda entidade/tabela mencionada possui entrada correspondente no `did-*` | req-0004 / tec-req-0004 ↔ did-models-resposta | ✅ OK | BrasilApiResponse, AwesomeApiResponse, CepContainer documentados no DID com campos, tipos e mapeamentos | N/A |
 | 5 | Todo endpoint mencionado possui entrada correspondente no `api-*` | req-0004 / tec-req-0004 ↔ api-* | ✅ OK | Endpoints dos provedores já documentados no req-0002 (api-brasilapi, api-viacep, api-awesomeapi, api-opencep) | N/A |
 | 6 | DER reflete as entidades e relacionamentos do requisito | der-* ↔ req-0004 / tec-req-0004 | N/A | Sem entidades de dados persistentes; relacionamento entre modelos coberto pelo diagrama de classes no tec-req-0004 | N/A |
-| 7 | APF cobre todas as funções do requisito; totais batem com tamanho-aplicacao.md | apf-req-0004.md ↔ tamanho-aplicacao.md | ⚠️ Consistente (pendência) | 5 funções = 15 PF; `tamanho-aplicacao.md` não foi criado ainda | Criar `tamanho-aplicacao.md` consolidado na Wave 5 |
+| 7 | APF cobre todas as funções do requisito; totais batem com tamanho-aplicacao.md | apf-req-0004.md ↔ tamanho-aplicacao.md | ✅ Consistente | `tamanho-aplicacao.md` consolidado criado na Wave 5; total confere (15 PF) | N/A |
 | 8 | Recorte local da matriz de risco consistente com system-risk-matrix.md | req-0004 (recorte) ↔ system-risk-matrix.md | ⚠️ RSK-019 a RSK-022 precisam ser adicionados | Recorte local existe no req-0004 mas riscos não estão na matriz global | Atualizar system-risk-matrix.md com RSK-019 a RSK-022 |
 | 9 | RNs de req-0004 não conflitam com RNs de req-0001, 0002 e 0003 | req-0004 ↔ req-0001 ↔ req-0002 ↔ req-0003 | ✅ OK | RN-026 a RN-032 são específicas da serialização JSON; não conflitam com RNs anteriores | N/A |
 

@@ -1,5 +1,8 @@
 # Sumário Executivo - Novo Fluxo de Fallback v1.4.0
 
+
+> **📌 Documento histórico (v1.4.0):** descreve a implementação original do fallback, já concluída. Estado atual e verificações em [`AGENTS.md`](../../AGENTS.md), [`README.md`](../../README.md) e [`docs/README.md`](../README.md). Guias com `.github/FALLBACK_*.md` não existem mais; use `docs/requirement/tec/tec-req-0002-busca-endereco-fallback.md` e `docs/diagrams/`.
+
 ## 📌 Resumo Executivo
 
 A biblioteca **Sirb.CepBrasil** implementará uma **estratégia robusta de busca com fallback automático** entre 4 provedores de CEP públicos, garantindo alta disponibilidade, resiliência e melhor experiência do usuário.

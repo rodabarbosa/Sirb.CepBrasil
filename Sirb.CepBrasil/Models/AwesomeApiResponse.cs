@@ -3,58 +3,54 @@ using System.Text.Json.Serialization;
 namespace Sirb.CepBrasil.Models;
 
 /// <summary>
-/// Representa a resposta da API AwesomeAPI para consulta de CEP.
+/// Represents the AwesomeAPI response for a CEP lookup.
 /// </summary>
 /// <remarks>
-/// Esta classe é utilizada internamente para deserializar a resposta JSON do serviço AwesomeAPI.
-/// Os dados são então mapeados para o formato unificado <see cref="CepContainer"/>.
-///
-/// URL da API: https://cep.awesomeapi.com.br/json/{cep}
+/// Used internally to deserialize AwesomeAPI JSON and map it to the unified <see cref="CepContainer"/> format.
+/// API endpoint: https://cep.awesomeapi.com.br/json/{cep}
 /// </remarks>
 internal sealed class AwesomeApiResponse
 {
     /// <summary>
-    /// Obtém ou define o código de endereçamento postal.
+    /// Gets or sets the Brazilian postal code.
     /// </summary>
-    /// <value>CEP no formato 00000-000 retornado pela AwesomeAPI.</value>
+    /// <value>Postal code in the 00000-000 format returned by AwesomeAPI.</value>
     [JsonPropertyName("cep")]
     public string Cep { get; set; }
 
     /// <summary>
-    /// Obtém ou define a sigla da Unidade Federativa.
+    /// Gets or sets the federative unit abbreviation.
     /// </summary>
-    /// <value>Sigla do estado retornado pela AwesomeAPI usando a propriedade "state".</value>
+    /// <value>State abbreviation returned by AwesomeAPI in the "state" property.</value>
     [JsonPropertyName("state")]
     public string Uf { get; set; }
 
     /// <summary>
-    /// Obtém ou define o nome da cidade.
+    /// Gets or sets the city name.
     /// </summary>
-    /// <value>Nome da cidade retornado pela AwesomeAPI usando a propriedade "city".</value>
+    /// <value>City name returned by AwesomeAPI in the "city" property.</value>
     [JsonPropertyName("city")]
     public string Cidade { get; set; }
 
     /// <summary>
-    /// Obtém ou define o nome do bairro.
+    /// Gets or sets the neighborhood name.
     /// </summary>
-    /// <value>Nome do bairro retornado pela AwesomeAPI usando a propriedade "district".</value>
+    /// <value>Neighborhood name returned by AwesomeAPI in the "district" property.</value>
     [JsonPropertyName("district")]
     public string Bairro { get; set; }
 
     /// <summary>
-    /// Obtém ou define o nome do logradouro.
+    /// Gets or sets the street name.
     /// </summary>
-    /// <value>Nome da rua/avenida retornado pela AwesomeAPI usando a propriedade "address".</value>
+    /// <value>Street or avenue name returned by AwesomeAPI in the "address" property.</value>
     [JsonPropertyName("address")]
     public string Logradouro { get; set; }
 
     /// <summary>
-    /// Obtém ou define o nome do serviço que originou os dados.
+    /// Gets or sets the name of the service that provided the data.
     /// </summary>
-    /// <value>Identificação do provedor de dados utilizado pela AwesomeAPI.</value>
-    /// <remarks>
-    /// Este campo pode conter informações sobre a fonte original dos dados de CEP.
-    /// </remarks>
+    /// <value>Identifier of the data provider used by AwesomeAPI.</value>
+    /// <remarks>This field identifies the original source of the CEP data.</remarks>
     [JsonPropertyName("service")]
     public string Service { get; set; }
 }

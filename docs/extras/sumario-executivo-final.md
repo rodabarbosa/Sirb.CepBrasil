@@ -1,5 +1,8 @@
 # ✨ Sumário Executivo - Melhorias ExceptionExtension.cs
 
+
+> **📌 Documento histórico (v1.4.0):** descreve a implementação original do fallback, já concluída. Estado atual e verificações em [`AGENTS.md`](../../AGENTS.md), [`README.md`](../../README.md) e [`docs/README.md`](../README.md). Guias com `.github/FALLBACK_*.md` não existem mais; use `docs/requirement/tec/tec-req-0002-busca-endereco-fallback.md` e `docs/diagrams/`.
+
 ## 🎯 Objetivo Alcançado
 
 Refatorar `ExceptionExtension.cs` para atingir **padrões profissionais de qualidade**, seguindo:
@@ -231,27 +234,29 @@ Critérios de Qualidade:
 
 ---
 
-## 📋 Próximas Ações
+## 📋 Plano de Ações — Status Final (atualizado na v1.5.0)
 
-### Imediato (Hoje)
+> Documento histórico da v1.4.0. As ações abaixo foram **concluídas**; o status foi reconciliado na v1.5.0.
 
-1. ✅ **FEITO** - Refatorar ExceptionExtension.cs
-2. ✅ **FEITO** - Criar 29 testes
-3. ⏳ **PRÓXIMO** - Implementar novo fluxo de fallback
-4. ⏳ **PRÓXIMO** - Remover serviço dos Correios
+### Imediato
 
-### Curto Prazo (Semana 1)
+1. ✅ **FEITO** — Refatorar ExceptionExtension.cs (sem LINQ, `StringBuilder`)
+2. ✅ **FEITO** — Criar 29 testes (suíte atual: 419 testes, cobertura 100%)
+3. ✅ **FEITO** — Implementar novo fluxo de fallback (BrasilAPI → ViaCEP → AwesomeAPI → OpenCEP)
+4. ✅ **FEITO** — Remover serviço dos Correios
 
-- Atualizar CepExtension.cs
-- Atualizar JsonExtension.cs
-- Remover FluentAssertions
-- Atualizar README.md
+### Curto Prazo
 
-### Médio Prazo (Semana 2)
+- ✅ Atualizar CepExtension.cs (v1.5.0: sem regex, `string.Create` + `Insert`)
+- ✅ Atualizar JsonExtension.cs (modificadores normalizados)
+- ✅ Remover FluentAssertions (suíte usa apenas xUnit nativo)
+- ✅ Atualizar README.md (descrição bilíngue, .NET 11, v1.5.0)
 
-- Otimizar performance
-- Documentação estendida
-- Review final para v1.4.0
+### Médio Prazo
+
+- ✅ Otimizar performance (`CepTimeout`, `StringBuilder`, fim de LINQ/regex em hot paths, dispose de responses)
+- ✅ Documentação estendida sincronizada com o código
+- ✅ Review final para v1.5.0 — build com 0 avisos, 419 testes aprovados em 4 TFMs e cobertura 100%
 
 ---
 

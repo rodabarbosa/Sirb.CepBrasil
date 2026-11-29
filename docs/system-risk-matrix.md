@@ -233,13 +233,13 @@
 |---------------|------------------------------------------------------------|
 | **ID**        | RISK-011                                                   |
 | **Requisito** | req-0001 (Validação de CEP)                                |
-| **Descrição** | Regex com complexidade excessiva pode causar DoS em entradas maliciosamente longas ou com caracteres especiais repetidos. Os 3 regex em CepExtension usam `RegexOptions.Compiled` e `[^\d]`, que são seguros, mas a remoção de caracteres não-dígitos pode ser explorada com strings muito longas. |
-| **Probabilidade** | B (2) — Baixa (regex bem construídos, sem grupos ambíguos) |
+| **Descrição** | Histórico: regex com complexidade excessiva poderia causar DoS em entradas longas. Desde v1.5.0 `CepExtension` não contém regex — a manipulação é feita com `char.IsDigit`, `string.Create` e validação posicional. |
+| **Probabilidade** | B (2) — Baixa (sem regex em hot paths) |
 | **Impacto**       | M (3) — Médio (pode degradar performance da aplicação cliente) |
 | **Score**         | 6 — 🟡 Médio                                              |
-| **Mitigação** | Todos os regex têm `RegexOptions.Compiled` + `TimeSpan.FromSeconds(15)` como proteção contra execução excessiva. Validação de comprimento da string é feita antes de aplicar regex (IsValidCep verifica Length 8 ou 9 primeiro). |
-| **Contingência** | Substituir regex por validação posicional manual se identificado ReDoS. |
-| **Status**    | 🟢 Aceito (mitigado)                                         |
+| **Mitigação** | V1.5.0 eliminou os 3 regex: `RemoveMask` conta dígitos e usa `string.Create`; `CepMask`/`Format` usam `string.Insert`; `IsValidCep` usa checagem manual de 8/9 posições. Sem backtracking possível. |
+| **Contingência** | N/A — validação posicional manual já adotada. Se regex for reintroduzido, exigir `TimeSpan` de timeout. |
+| **Status**    | 🟢 Aceito (risco eliminado na v1.5.0)                       |
 
 ---
 

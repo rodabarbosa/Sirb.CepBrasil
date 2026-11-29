@@ -52,7 +52,7 @@ Artefatos considerados nesta análise:
 | 4 | Toda entidade/tabela mencionada possui entrada correspondente no did-* | req-0003 / tec-req-0003 ↔ did-* | N/A | Requisito não possui entidades de banco de dados; exceções são classes em memória | N/A |
 | 5 | Todo endpoint mencionado possui entrada correspondente no api-* | req-0003 / tec-req-0003 ↔ api-* | N/A | Requisito não expõe endpoints de API; as APIs dos provedores já estão documentadas em req-0002 | N/A |
 | 6 | DER reflete as entidades e relacionamentos do requisito | der-* ↔ req-0003 / tec-req-0003 | N/A | Sem entidades de dados persistentes; dcl-excecoes poderia ser criado futuramente | N/A |
-| 7 | APF cobre todas as funções do requisito; totais batem com tamanho-aplicacao.md | apf-req-0003.md ↔ tamanho-aplicacao.md | ⚠️ Consistente (pendência) | 4 funções = 12 PF; `tamanho-aplicacao.md` não foi criado ainda | Criar `tamanho-aplicacao.md` consolidado na Wave 5 |
+| 7 | APF cobre todas as funções do requisito; totais batem com tamanho-aplicacao.md | apf-req-0003.md ↔ tamanho-aplicacao.md | ✅ Consistente | `tamanho-aplicacao.md` consolidado criado na Wave 5; total confere (12 PF) | N/A |
 | 8 | Recorte local da matriz de risco consistente com system-risk-matrix.md | req-0003 (recorte) ↔ system-risk-matrix.md | ✅ OK | RSK-015 a RSK-018 adicionados na atualização; recorte local reflete os mesmos riscos | N/A |
 | 9 | RNs de req-0003 não conflitam com RNs de req-0001 e req-0002 | req-0003 ↔ req-0001 ↔ req-0002 | ✅ OK | RN-019 a RN-025 são específicas do tratamento de exceções; RN-013 (consolidação de erros) do req-0002 é referenciada pela RN-024 | N/A |
 

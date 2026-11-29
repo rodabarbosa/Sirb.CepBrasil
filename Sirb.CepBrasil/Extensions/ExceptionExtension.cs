@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 
 namespace Sirb.CepBrasil.Extensions;
@@ -8,7 +7,7 @@ namespace Sirb.CepBrasil.Extensions;
 /// <summary>
 /// Extensions to assist with exception handling and formatting.
 /// </summary>
-static public class ExceptionExtension
+public static class ExceptionExtension
 {
     /// <summary>
     /// Returns all error messages from the exception and its inner exceptions concatenated.
@@ -29,18 +28,25 @@ static public class ExceptionExtension
     /// }
     /// </code>
     /// </example>
-    static public string AllMessages(this Exception exception)
+    public static string AllMessages(this Exception exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
 
-        var messages = GetExceptionChain(exception)
-            .Select(e => e.Message)
-            .Where(m => !string.IsNullOrWhiteSpace(m))
-            .ToList();
+        var messages = new StringBuilder();
 
-        return messages.Count == 0
-            ? string.Empty
-            : string.Join(" → ", messages);
+        foreach (var current in GetExceptionChain(exception))
+        {
+            var message = current.Message;
+            if (string.IsNullOrWhiteSpace(message))
+                continue;
+
+            if (messages.Length > 0)
+                messages.Append(" → ");
+
+            messages.Append(message);
+        }
+
+        return messages.ToString();
     }
 
     /// <summary>
@@ -57,7 +63,7 @@ static public class ExceptionExtension
     /// }
     /// </code>
     /// </example>
-    static private IEnumerable<Exception> GetExceptionChain(Exception exception)
+    private static IEnumerable<Exception> GetExceptionChain(Exception exception)
     {
         var current = exception;
         while (current != null)
@@ -80,28 +86,26 @@ static public class ExceptionExtension
     /// Console.WriteLine(detailedInfo);
     /// </code>
     /// </example>
-    static public string GetDetailedMessage(this Exception exception, bool includeStackTrace = false)
+    public static string GetDetailedMessage(this Exception exception, bool includeStackTrace = false)
     {
         ArgumentNullException.ThrowIfNull(exception);
 
-        var sb = new StringBuilder();
-        var exceptions = GetExceptionChain(exception).ToList();
+        var result = new StringBuilder();
+        var index = 0;
 
-        for (var i = 0; i < exceptions.Count; i++)
+        foreach (var current in GetExceptionChain(exception))
         {
-            var exc = exceptions[i];
+            if (index > 0)
+                result.AppendLine();
 
-            // Adiciona nível da exceção
-            if (i > 0)
-                sb.AppendLine();
+            result.Append('[').Append(current.GetType().Name).Append("] ").Append(current.Message);
 
-            sb.Append($"[{exc.GetType().Name}] {exc.Message}");
+            if (includeStackTrace && !string.IsNullOrEmpty(current.StackTrace))
+                result.AppendLine().Append("StackTrace: ").Append(current.StackTrace);
 
-            // Adiciona stack trace se solicitado
-            if (includeStackTrace && !string.IsNullOrEmpty(exc.StackTrace))
-                sb.AppendLine().Append($"StackTrace: {exc.StackTrace}");
+            index++;
         }
 
-        return sb.ToString();
+        return result.ToString();
     }
 }

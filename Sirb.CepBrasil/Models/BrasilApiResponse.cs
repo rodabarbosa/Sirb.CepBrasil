@@ -3,59 +3,54 @@ using System.Text.Json.Serialization;
 namespace Sirb.CepBrasil.Models;
 
 /// <summary>
-/// Representa a resposta da API BrasilAPI para consulta de CEP.
+/// Represents the BrasilAPI response for a CEP lookup.
 /// </summary>
 /// <remarks>
-/// Esta classe é utilizada internamente para deserializar a resposta JSON do serviço BrasilAPI.
-/// Os dados são então mapeados para o formato unificado <see cref="CepContainer"/>.
-///
-/// URL da API: https://brasilapi.com.br/api/cep/v2/{cep}
+/// Used internally to deserialize BrasilAPI JSON and map it to the unified <see cref="CepContainer"/> format.
+/// API endpoint: https://brasilapi.com.br/api/cep/v2/{cep}
 /// </remarks>
 internal sealed class BrasilApiResponse
 {
     /// <summary>
-    /// Obtém ou define o código de endereçamento postal.
+    /// Gets or sets the Brazilian postal code.
     /// </summary>
-    /// <value>CEP no formato 00000-000 retornado pela BrasilAPI.</value>
+    /// <value>Postal code in the 00000-000 format returned by BrasilAPI.</value>
     [JsonPropertyName("cep")]
     public string Cep { get; set; }
 
     /// <summary>
-    /// Obtém ou define a sigla da Unidade Federativa.
+    /// Gets or sets the federative unit abbreviation.
     /// </summary>
-    /// <value>Sigla do estado (ex: SP, RJ).</value>
+    /// <value>State abbreviation (for example, SP or RJ).</value>
     [JsonPropertyName("state")]
     public string Uf { get; set; }
 
     /// <summary>
-    /// Obtém ou define o nome da cidade.
+    /// Gets or sets the city name.
     /// </summary>
-    /// <value>Nome da cidade retornado pela BrasilAPI usando a propriedade "city".</value>
+    /// <value>City name returned by BrasilAPI in the "city" property.</value>
     [JsonPropertyName("city")]
     public string Cidade { get; set; }
 
     /// <summary>
-    /// Obtém ou define o nome do bairro.
+    /// Gets or sets the neighborhood name.
     /// </summary>
-    /// <value>Nome do bairro retornado pela BrasilAPI usando a propriedade "neighborhood".</value>
+    /// <value>Neighborhood name returned by BrasilAPI in the "neighborhood" property.</value>
     [JsonPropertyName("neighborhood")]
     public string Bairro { get; set; }
 
     /// <summary>
-    /// Obtém ou define o nome do logradouro.
+    /// Gets or sets the street name.
     /// </summary>
-    /// <value>Nome da rua/avenida retornado pela BrasilAPI usando a propriedade "street".</value>
+    /// <value>Street or avenue name returned by BrasilAPI in the "street" property.</value>
     [JsonPropertyName("street")]
     public string Logradouro { get; set; }
 
     /// <summary>
-    /// Obtém ou define o nome do serviço que originou os dados.
+    /// Gets or sets the name of the service that provided the data.
     /// </summary>
-    /// <value>Identificação do provedor de dados utilizado pela BrasilAPI.</value>
-    /// <remarks>
-    /// A BrasilAPI pode utilizar diferentes provedores como fonte de dados.
-    /// Este campo identifica qual provedor foi usado.
-    /// </remarks>
+    /// <value>Identifier of the data provider used by BrasilAPI.</value>
+    /// <remarks>BrasilAPI may use different providers as the data source.</remarks>
     [JsonPropertyName("service")]
     public string Service { get; set; }
 }

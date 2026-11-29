@@ -310,7 +310,7 @@ Funcionalidade: Busca de Endereço com Fallback Multi-Provedor
 **Não aplicável.** Projeto é uma biblioteca .NET sem interface de usuário. Nenhum wireframe ou padrão visual é necessário.
 
 ```
-⏳ PENDENTE [Fase 3 — Design] — N/A: Biblioteca .NET sem interface de usuário.
+✅ N/A justificado [Fase 3 — Design]: Biblioteca .NET sem interface de usuário.
 ```
 
 ---
@@ -321,10 +321,10 @@ Os 4 provedores externos de CEP (BrasilAPI, ViaCEP, AwesomeAPI, OpenCEP) são co
 
 | Provedor | Documentação da API | Status |
 |----------|---------------------|--------|
-| BrasilAPI | `docs/requirement/api/api-brasilapi.md` | `⏳ PENDENTE [Fase 3 — Dados]` |
-| ViaCEP | `docs/requirement/api/api-viacep.md` | `⏳ PENDENTE [Fase 3 — Dados]` |
-| AwesomeAPI | `docs/requirement/api/api-awesomeapi.md` | `⏳ PENDENTE [Fase 3 — Dados]` |
-| OpenCEP | `docs/requirement/api/api-opencep.md` | `⏳ PENDENTE [Fase 3 — Dados]` |
+| BrasilAPI | `docs/requirement/api/api-brasilapi.md` | `✅ Concluído [Fase 3 — Dados]` |
+| ViaCEP | `docs/requirement/api/api-viacep.md` | `✅ Concluído [Fase 3 — Dados]` |
+| AwesomeAPI | `docs/requirement/api/api-awesomeapi.md` | `✅ Concluído [Fase 3 — Dados]` |
+| OpenCEP | `docs/requirement/api/api-opencep.md` | `✅ Concluído [Fase 3 — Dados]` |
 
 ---
 

@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text;
 using System.Text.Json;
 
 namespace Sirb.CepBrasil.Test.Models;
@@ -489,6 +491,72 @@ public sealed class CepContainerTest
         Assert.Equal(container1.Logradouro, container2.Logradouro);
         Assert.Equal(container1.Cep, container2.Cep);
         Assert.Equal(container1.Ibge, container2.Ibge);
+    }
+
+    #endregion
+
+    #region Conversor de erro booleano ou texto
+
+    /// <summary>
+    /// Testa a leitura do campo "erro" em seus formatos aceitos pelo ViaCEP
+    /// </summary>
+    [Theory(DisplayName = "Deve converter o campo erro de booleano ou texto")]
+    [InlineData("{\"erro\":true}", true)]
+    [InlineData("{\"erro\":false}", false)]
+    [InlineData("{\"erro\":\"true\"}", true)]
+    [InlineData("{\"erro\":\"false\"}", false)]
+    [InlineData("{\"erro\":\"invalido\"}", null)]
+    [InlineData("{\"erro\":123}", null)]
+    public void Erro_QuandoDesserializado_DeveConverterBooleanoOuTexto(string json, bool? esperado)
+    {
+        // Act
+        var container = json.FromJson<CepContainer>();
+
+        // Assert
+        Assert.NotNull(container);
+        Assert.Equal(esperado, container.Erro);
+    }
+
+    /// <summary>
+    /// Testa a escrita do campo "erro" com valor preenchido
+    /// </summary>
+    [Theory(DisplayName = "Deve escrever o campo erro como booleano")]
+    [InlineData(true, "true")]
+    [InlineData(false, "false")]
+    public void Erro_QuandoSerializadoComValor_DeveEscreverBooleano(bool valor, string esperado)
+    {
+        // Act
+        var json = EscreverErro(valor);
+
+        // Assert
+        Assert.Equal(esperado, json);
+    }
+
+    /// <summary>
+    /// Testa a escrita do campo "erro" quando o valor é nulo
+    /// </summary>
+    [Fact(DisplayName = "Deve escrever o campo erro como nulo quando não há valor")]
+    public void Erro_QuandoSerializadoSemValor_DeveEscreverNull()
+    {
+        // Act
+        var json = EscreverErro(null);
+
+        // Assert
+        Assert.Equal("null", json);
+    }
+
+    /// <summary>
+    /// Serializa um valor com o conversor usado pelo campo "erro"
+    /// </summary>
+    private static string EscreverErro(bool? valor)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            new BooleanOrStringConverter().Write(writer, valor, new JsonSerializerOptions());
+        }
+
+        return Encoding.UTF8.GetString(stream.ToArray());
     }
 
     #endregion

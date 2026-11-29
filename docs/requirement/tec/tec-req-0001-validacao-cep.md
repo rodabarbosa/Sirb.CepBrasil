@@ -39,10 +39,10 @@ Ambas as classes estão no namespace `Sirb.CepBrasil` e dependem de `CepMessages
 O método `Validate(string cep)` executa as seguintes validações em ordem:
 
 1. **Nulo/vazio/branco:** `string.IsNullOrWhiteSpace(cep)` → `ArgumentNullException`
-2. **Caracteres inválidos:** iteração por `char.IsDigit(ch)` e `ch != '-'` → `ServiceException`
-3. **Hífen no início ou final:** `StartsWith('-')` ou `EndsWith('-')` → `ServiceException`
-4. **Hífen duplicado:** `Contains("--")` → `ServiceException`
-5. **Posição do hífen:** se exatamente 1 hífen, verificar se `trimmed[5] == '-'` → `ServiceException`
+2. **Loop único:** itera os caracteres contando dígitos e hífens, rejeitando qualquer caractere que não seja `char.IsDigit` ou `'-'` → `ServiceException`
+3. **Hífen no início ou final:** detectado no mesmo loop (`previousWasHyphen`/índice) → `ServiceException`
+4. **Hífen duplicado consecutivo:** detectado no mesmo loop (`previousWasHyphen`) → `ServiceException`
+5. **Posição do hífen:** se `hyphenCount == 1`, exige `trimmed[5] == '-'` → `ServiceException` (múltiplos hífens não consecutivos permanecem aceitos, desde que `RemoveMask()` produza 8 dígitos)
 6. **Comprimento:** após `RemoveMask()`, verificar `Length != 8` → `ServiceException`
 
 ### 2.3 Validação de Entrada (CepExtension.IsValidCep)
@@ -50,29 +50,34 @@ O método `Validate(string cep)` executa as seguintes validações em ordem:
 O método `IsValidCep(this string value)`:
 1. `string.IsNullOrWhiteSpace(value)` → `false`
 2. Verifica comprimento: `value.Trim().Length` deve ser 8 ou 9
-3. Aplica regex `^\d{5}-?\d{3}$` com `RegexOptions.Compiled` e timeout de 15s
+3. Verificação manual: 8 dígitos, ou 9 caracteres com hífen exatamente na posição 5 (`AreDigits`)
 
 ### 2.4 Manipulação de String (CepExtension)
 
 | Método | Comportamento | Retorno para entrada inválida |
 |--------|---------------|-------------------------------|
-| `RemoveMask()` | Remove caracteres não-dígitos via regex `[^\d]` | Valor original se null/whitespace |
+| `RemoveMask()` | Conta os dígitos e reconstrói com `string.Create` | Valor original se null/whitespace ou se nada foi removido |
 | `GetDigitsOnly()` | Alias para `RemoveMask()` | Idem |
-| `CepMask()` | Remove máscara, valida comprimento 8, aplica regex `^(\d{5})(\d{3})$` → `$1-$2` | Valor original se inválido |
-| `Format()` | Valida via `IsValidCep()`, remove máscara, aplica regex `$1-$2` | `""` (string vazia) se inválido |
+| `CepMask()` | Remove máscara, valida comprimento 8, insere `"-"` na posição 5 via `Insert` | Valor original se inválido |
+| `Format()` | Valida via `IsValidCep()`, remove máscara, insere `"-"` na posição 5 | `""` (string vazia) se inválido |
 | `Normalize()` | Valida via `IsValidCep()`, retorna `RemoveMask()` | `null` se inválido |
 
-### 2.5 Regex Compilados (CepExtension)
+### 2.5 Manipulação Sem Regex (CepExtension)
+
+Desde a v1.5.0 não há regex em `CepExtension`. Padrões triviais de CEP são tratados com operações de `string`/`char`, eliminando alocações e o risco de ReDoS:
 
 ```csharp
-// Remove todos os caracteres não numéricos
-private static readonly Regex _removeNonDigitsRegex = new(@"[^\d]", RegexOptions.Compiled, TimeSpan.FromSeconds(15));
+private const int MaskPosition = 5;
 
-// Formata CEP no padrão 00000-000 (5 dígitos + 3 dígitos)
-private static readonly Regex _cepFormatRegex = new(@"^(\d{5})(\d{3})$", RegexOptions.Compiled, TimeSpan.FromSeconds(15));
+// Remove máscara: conta dígitos e reconstrói a string uma única vez
+var digitCount = ...; // char.IsDigit por caractere
+return digitCount == value.Length ? value : string.Create(digitCount, value, (span, source) => { ... });
 
-// Valida formato com hífen opcional
-private static readonly Regex _cepValidationRegex = new(@"^\d{5}-?\d{3}$", RegexOptions.Compiled, TimeSpan.FromSeconds(15));
+// Aplica máscara 00000-000
+return digits.Insert(MaskPosition, "-");
+
+// Validação manual: 8 dígitos ou 9 caracteres com hífen na posição 5
+private static bool AreDigits(string value, int start, int length)
 ```
 
 ### 2.6 Tratamento de Exceções
@@ -87,9 +92,9 @@ private static readonly Regex _cepValidationRegex = new(@"^\d{5}-?\d{3}$", Regex
 
 ### 2.7 Considerações de Performance
 
-- Regex compilados com `RegexOptions.Compiled` para performance em chamadas repetidas.
-- Timeout de 15s em cada regex como proteção contra ReDoS.
-- Validação de comprimento antes do regex (`_cepValidationRegex`) para evitar processamento desnecessário.
+- Sem regex em hot paths: `char.IsDigit` + `string.Create` em `RemoveMask` evitam alocações intermediárias e compilação de padrões.
+- `string.Insert` substitui o regex de formatação; `AreDigits` substitui o regex de validação.
+- Retorno da string original quando não há caracteres a remover (zero alocação).
 - `ServiceException.ThrowIf()` com condição curta para fail-fast.
 
 ### 2.8 Observabilidade
@@ -237,7 +242,7 @@ classDiagram
 
 ### 4.5 Observações dos Diagramas
 
-- Os diagramas refletem o código atual em `v1.4.0`.
+- Os diagramas refletem o código atual em `v1.5.0`.
 - `CepValidation` é `internal static` — não acessível externamente. O ponto de entrada público é `ICepService.FindAsync()`.
 - `CepExtension` é `public static` — exposto como métodos de extensão de `string`.
 
@@ -390,7 +395,7 @@ dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=opencover
 |------|----------|----------|----------------------------|-------------------------------|----------------------|
 | 23/07/2026 | Qual nome de usuário deve constar no campo Autor? | Rodrigo Araujo Barbosa | Resolvido | Criação | Define autor do documento |
 | 23/07/2026 | Os métodos de extensão fazem parte deste requisito? | Sim, consolidado em req-0001 | Resolvido | Criação | req-0005 absorvido |
-| 23/07/2026 | Há algum regex sem timeout que poderia causar ReDoS? | Todos os 3 regex têm `RegexOptions.Compiled` + `TimeSpan.FromSeconds(15)` | Resolvido | Criação | Proteção ReDoS documentada |
+| 23/07/2026 | Há algum regex sem timeout que poderia causar ReDoS? |v1.5.0 remove todos os regex de `CepExtension`; validação/manipulação manuais eliminam o risco | Resolvido | Criação | Proteção ReDoS documentada |
 
 ### Cobertura do Clarification (8 áreas)
 

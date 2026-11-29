@@ -36,17 +36,21 @@ classDiagram
         }
     }
 
+    namespace Sirb.CepBrasil.Helpers {
+        class CepTimeout {
+            +DefaultMilliseconds: const int
+            +CreateSource(token) CancellationTokenSource$
+        }
+    }
+
     namespace Sirb.CepBrasil.Services {
         class BaseService {
-            #Url: string
-            #GetCancellationTokenSource(token) CancellationTokenSource$
             #CreateRequestMessage(url) HttpRequestMessage$
             #ExecuteRequestAsync(request, token) Task~HttpResponseMessage~
             #GetResponseAsync~T~(response, token) Task~T~$
         }
 
         class CepService {
-            -DefaultTimeoutMilliseconds: const int
             -_httpClient: HttpClient
             -_httpClientSelfCreated: bool
             -_services: List~ICepServiceControl~
@@ -54,7 +58,6 @@ classDiagram
             +CepService(httpClient)
             +FindAsync(cep, token) Task~CepResult~
             +Dispose()
-            -GetCancellationTokenSource(token) CancellationTokenSource$
             -StartServices()
         }
 

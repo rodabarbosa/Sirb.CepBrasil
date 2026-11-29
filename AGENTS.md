@@ -339,7 +339,7 @@ dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=lcov /p:CoverletOutp
 
 - **100% de documentação XML**
 - Todas as classes, métodos e propriedades públicas devem ter XML documentation
-- Documentação deve ser clara e em português
+- Documentação XML sempre em **inglês** (ver Best Practices §6); textos de negócio e `DisplayName` de testes permanecem em português
 - Incluir exemplos quando apropriado
 
 ### Template de Documentação
@@ -348,13 +348,13 @@ dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=lcov /p:CoverletOutp
 
 ```csharp
 /// <summary>
-/// Descrição clara e concisa do método/classe
+/// Searches for address information using the provided postal code (CEP).
 /// </summary>
-/// <param name="parametro">Descrição do parâmetro</param>
-/// <returns>Descrição do retorno</returns>
-/// <exception cref="ExceptionType">Quando a exceção é lançada</exception>
+/// <param name="cep">Postal code to query (format: 00000000 or 00000-000).</param>
+/// <returns>The address information, or <see langword="null"/> when not found.</returns>
+/// <exception cref="ServiceException">When every provider fails.</exception>
 /// <example>
-/// Exemplo de uso:
+/// Usage example:
 /// <code>
 /// var resultado = Metodo("valor");
 /// </code>
@@ -365,7 +365,7 @@ dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=lcov /p:CoverletOutp
 
 ```csharp
 /// <summary>
-/// Testa se o método retorna sucesso quando recebe entrada válida
+/// Verifies that the method succeeds when the input is valid.
 /// </summary>
 [Fact(DisplayName = "Deve retornar sucesso quando entrada é válida")]
 public async Task Metodo_QuandoEntradaValida_DeveRetornarSucesso()
@@ -506,223 +506,48 @@ dotnet format --verify-no-changes
 
 ---
 
-## 🔄 Implementação do Novo Fluxo de Fallback (v1.4.0)
+## 🚀 Estado Atual (v1.5.0)
 
-### Contexto
+- **Multi-target:** `net8.0;net9.0;net10.0;net11.0`, com sintaxe fixada em **C# 12** (`<LangVersion>12.0</LangVersion>`) em todos os alvos.
+- **Versão:** 1.5.0. Descrição do pacote em português e inglês.
+- **Fallback:** BrasilAPI → ViaCEP → AwesomeAPI → OpenCEP. Sucesso retorna imediato; falha/404/timeout tenta o próximo; erro em todos lança `ServiceException`; não encontrado em nenhum retorna `null`.
+- **Timeout centralizado:** `Sirb.CepBrasil/Helpers/CepTimeout.cs` (`DefaultMilliseconds = 30_000`). Nunca duplicar a criação de `CancellationTokenSource` nos serviços.
+- **Benchmarks:** `Sirb.CepBrasil.Benchmark` (net8.0) mede operações reais da biblioteca (`RemoveMask`, máscara, validação, `Format`, `Normalize`), sem código SOAP/Correios.
 
-A versão 1.4.0 introduz um novo fluxo de busca de CEP com estratégia de fallback entre múltiplos serviços:
+## ⚡ Regras de Performance para Desenvolvimento
 
-1. **BrasilAPI** → Primeira tentativa
-2. **ViaCEP** → Segunda tentativa (se BrasilAPI falhar/não encontrar)
-3. **AwesomeAPI** → Terceira tentativa (se ViaCEP falhar/não encontrar)
-4. **OpenCEP** → Quarta tentativa (se AwesomeAPI falhar/não encontrar)
+**Hot paths (validação, formatação, normalização, fallback):**
 
-### Comportamento Esperado
+- Sem LINQ em hot paths (`Count()`, `Select()`, `Where()`) — use loops com contadores; LINQ aloca enumerador e delegados.
+- Sem `Regex` para padrões triviais de CEP (8/9 dígitos com hífen na posição 5). Use `char.IsDigit`, `string.Create` e `string.Insert`. Se regex for inevitável, **sempre** informe `TimeSpan` de timeout (ReDoS).
+- Concatenação de mensagens em loop → `StringBuilder`; nunca `+=` em string dentro de loop.
+- `HttpResponseMessage` **sempre** com `using`, inclusive no caminho de erro (`BaseService.ExecuteRequestAsync`).
+- `HttpClient` reutilizado; nunca `new HttpClient()` por requisição.
+- `ConfigureAwait(false)` em todo código de biblioteca.
+- Cancelamento: encaminhe `CancellationToken`; use `CepTimeout.CreateSource` quando não houver token externo.
+- Elimine código morto (campos, constantes, métodos não usados) no mesmo ciclo da mudança.
 
-- **Sucesso**: Retorna resultado encontrado imediatamente (não tenta próximo serviço)
-- **CEP não encontrado**: Tenta o próximo serviço
-- **Falha/Erro**: Tenta o próximo serviço
-- **Erro em todos os serviços**: Lança `ServiceException`
-- **Não encontrado em nenhum**: Retorna `null`
-
-### Agentes para Implementação
-
-#### Fase 1: Planejamento
-
-```bash
-@plan Planejar implementação de fallback entre BrasilAPI, ViaCEP, AwesomeAPI e OpenCEP
-```
-
-**Foco**: Arquitetura, estratégia de implementação, impacto nas interfaces existentes.
-
-#### Fase 2: Design Arquitetural
+**Fluxo de verificação (determinístico — rode antes de qualquer delegação):**
 
 ```bash
-@plan Definir arquitetura para suportar múltiplos provedores com fallback
+dotnet build Sirb.CepBrasil.slnx -c Release           # 0 avisos / 0 erros, 4 TFMs
+dotnet test Sirb.CepBrasil.slnx -c Release --no-build # reaproveita o build; evita recompilar 4 TFMs
+dotnet format Sirb.CepBrasil.slnx --verify-no-changes --no-restore # estilo, sem alterar arquivos
 ```
 
-**Foco**: Design de interfaces, padrão de factory, estratégia de retry.
-
-#### Fase 3: Testes (RED)
-
-```bash
-@tdd-red Criar testes para fallback entre múltiplos serviços de CEP
-```
-
-**Cenários a testar**:
-
-- ✅ BrasilAPI retorna sucesso
-- ✅ BrasilAPI falha, ViaCEP retorna sucesso
-- ✅ BrasilAPI e ViaCEP falham, AwesomeAPI retorna sucesso
-- ✅ BrasilAPI, ViaCEP e AwesomeAPI falham, OpenCEP retorna sucesso
-- ✅ Todos os serviços falham → Lança ServiceException
-- ✅ CEP não encontrado em nenhum → Retorna null
-- ✅ Timeout em BrasilAPI, próximo serviço tentado
-- ✅ Erro 404 em BrasilAPI, próximo serviço tentado
-
-#### Fase 4: Implementação (GREEN)
-
-```bash
-@tdd-green Implementar fallback entre múltiplos serviços
-```
-
-**Classes a criar/modificar**:
-
-- `BrasilApiService` (novo)
-- `AwesomeApiService` (novo)
-- `OpenCepService` (novo)
-- `CepServiceFacade` ou similar (novo - orquestra fallback)
-- `ViaCepService` (existente - manter/refatorar)
-- `ICepServiceControl` (existente - considerar extensão)
-
-#### Fase 5: Refatoração (REFACTOR)
-
-```bash
-@tdd-refactor Refatorar implementação de fallback aplicando SOLID principles
-```
-
-**Focos**:
-
-- Extrair lógica comum em base class ou trait
-- Aplicar Strategy pattern para cada serviço
-- Melhorar testabilidade
-- Otimizar tratamento de erro
-
-#### Fase 6: Documentação
-
-```bash
-@se-technical-writer Documentar novo fluxo de fallback e novos serviços
-```
-
-**Documentação necessária**:
-
-- [ ] XML documentation para todas as novas classes
-- [ ] Atualizar README.md com novo fluxo
-- [ ] Diagramas de sequência para fallback
-- [ ] Exemplos de código para cada serviço
-- [ ] Documentar exceções e comportamentos
-
-#### Fase 7: Revisão de Segurança
-
-```bash
-@se-security-reviewer Revisar segurança da implementação de múltiplos serviços
-```
-
-**Validações**:
-
-- [ ] Validação de entrada em cada serviço
-- [ ] Tratamento seguro de HTTP (HTTPS enforcement)
-- [ ] Timeout configurável
-- [ ] Não expõe secrets/API keys em logs
-
-#### Fase 8: Revisão Final
-
-```bash
-@principal-software-engineer Revisar implementação final de fallback
-```
-
-**Validações**:
-
-- [ ] 100% de cobertura de testes
-- [ ] Testes nomeados descritivamente com DisplayName
-- [ ] Performance considerada
-- [ ] Documentação completa
-- [ ] Compatibilidade .NET 8, 9, 10
-
-### Estrutura de Testes Esperada
-
-```csharp
-/// <summary>
-/// Testa a orquestração de fallback entre múltiplos serviços
-/// </summary>
-public class CepServiceFallbackTest
-{
-    /// <summary>
-    /// Verifica se retorna sucesso quando BrasilAPI encontra o CEP
-    /// </summary>
-    [Fact(DisplayName = "Deve retornar sucesso quando BrasilAPI encontra o CEP")]
-    public async Task FindAsync_BrasilAPIEncontra_DeveRetornarSucesso()
-    {
-        // Arrange
-        // Mock BrasilAPI como sucesso
-        
-        // Act
-        var result = await service.FindAsync("01310100", CancellationToken.None);
-        
-        // Assert
-        result.Success.Should().BeTrue();
-        result.CepContainer.Should().NotBeNull();
-    }
-
-    /// <summary>
-    /// Verifica se tenta ViaCEP quando BrasilAPI não encontra
-    /// </summary>
-    [Fact(DisplayName = "Deve tentar ViaCEP quando BrasilAPI não encontra o CEP")]
-    public async Task FindAsync_BrasilAPINaoEncontra_DeveTentarViaCEP()
-    {
-        // Arrange
-        // Mock BrasilAPI retornando null
-        // Mock ViaCEP retornando sucesso
-        
-        // Act
-        var result = await service.FindAsync("01310100", CancellationToken.None);
-        
-        // Assert
-        result.Success.Should().BeTrue();
-        // Verificar que ViaCEP foi chamado
-    }
-
-    /// <summary>
-    /// Verifica se lança exceção quando todos os serviços falham
-    /// </summary>
-    [Fact(DisplayName = "Deve lançar ServiceException quando todos os serviços falham")]
-    public async Task FindAsync_TodosServicosFalham_DeveLancarServiceException()
-    {
-        // Arrange
-        // Mock todos os serviços falhando
-        
-        // Act & Assert
-        await FluentActions.Invoking(() => service.FindAsync("01310100", CancellationToken.None))
-            .Should()
-            .ThrowAsync<ServiceException>();
-    }
-
-    /// <summary>
-    /// Verifica se retorna null quando nenhum serviço encontra o CEP
-    /// </summary>
-    [Fact(DisplayName = "Deve retornar null quando CEP não é encontrado em nenhum serviço")]
-    public async Task FindAsync_CepNaoEncontrado_DeveRetornarNull()
-    {
-        // Arrange
-        // Mock todos os serviços retornando null
-        
-        // Act
-        var result = await service.FindAsync("99999999", CancellationToken.None);
-        
-        // Assert
-        result.Should().BeNull();
-    }
-}
-```
-
-### Métricas de Sucesso
-
-- ✅ 100% de cobertura de testes
-- ✅ Todos os testes com `[Fact(DisplayName = "...")]` ou `[Theory(DisplayName = "...")]`
-- ✅ XML documentation completa
-- ✅ Sem vulnerabilidades de segurança
-- ✅ Compatibilidade com .NET 8, 9, 10
-- ✅ Performance não degradada
-- ✅ README.md atualizado
+- `.editorconfig`: `end_of_line = lf` e UTF-8 sem BOM, alinhados ao repositório — não reescreva finais de linha nem insira BOM ao editar.
+- Cobertura obrigatória: 100% de linha, branch e método. Medir com `dotnet test Sirb.CepBrasil.Test/Sirb.CepBrasil.Test.csproj -c Release -f net8.0 --no-build /p:CollectCoverage=true /p:CoverletOutputFormat=opencover`.
+- Após alterar código, sincronize **no mesmo ciclo** toda a documentação que descreve o comportamento alterado (README, `docs/`, versão, CI). Sem documentação correspondente, registre `N/A` com evidência (`git diff`/`grep`).
+- Meça antes de otimizar: rode os benchmarks em `Sirb.CepBrasil.Benchmark`; não otimize sem evidência.
 
 ---
 
 Para questões sobre uso de agentes ou configuração do projeto:
 
-- Consulte as instruções em `.github/copilot-instructions.md`
-- Revise o `README.md` para contexto do projeto
-- Verifique exemplos de código existentes
+- Consulte este `AGENTS.md` (agentes, workflow TDD, performance e verificações)
+- Revise o `README.md` para contexto do projeto e o `docs/README.md` para o índice da documentação
+- Verifique exemplos de código existentes em `Sirb.CepBrasil.Test/`
 
 ---
 
-**Última atualização:** 2026-02-17
+**Última atualização:** 2026-11-28

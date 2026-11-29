@@ -2,7 +2,6 @@ using Sirb.CepBrasil.Exceptions;
 using Sirb.CepBrasil.Extensions;
 using Sirb.CepBrasil.Messages;
 using System;
-using System.Linq;
 
 namespace Sirb.CepBrasil.Validations;
 
@@ -10,12 +9,17 @@ namespace Sirb.CepBrasil.Validations;
 /// Provides validation methods for Brazilian postal codes (CEP).
 /// Responsible for validating CEP format and length according to the Brazilian standard.
 /// </summary>
-static internal class CepValidation
+internal static class CepValidation
 {
     /// <summary>
     /// Expected length for an unformatted Brazilian CEP (8 digits).
     /// </summary>
     private const int ExpectedCepLength = 8;
+
+    /// <summary>
+    /// Standard position of the mask hyphen (after five digits).
+    /// </summary>
+    private const int HyphenPosition = 5;
 
     /// <summary>
     /// Validates a Brazilian postal code (CEP) according to the national standard.
@@ -33,43 +37,43 @@ static internal class CepValidation
     /// </exception>
     /// <example>
     /// <code>
-    /// // CEP formatado
-    /// CepValidation.Validate("01310-100");
-    /// // CEP sem formatação
-    /// CepValidation.Validate("01310100");
-    ///
-    /// // CEP inválido - lança ServiceException
-    /// CepValidation.Validate("123");
+    /// CepValidation.Validate("01310-100"); // formatted
+    /// CepValidation.Validate("01310100");  // unformatted
+    /// CepValidation.Validate("123");       // throws ServiceException
     /// </code>
     /// </example>
-    static public void Validate(string cep)
+    public static void Validate(string cep)
     {
         if (string.IsNullOrWhiteSpace(cep))
             throw new ArgumentNullException(
                 nameof(cep),
                 "CEP cannot be null, empty, or contain only whitespace.");
 
-        // Trim input for format checks but preserve original for normalization
         var trimmed = cep.Trim();
+        var hyphenCount = 0;
+        var previousWasHyphen = false;
 
-        // Only digits and optional hyphens are allowed at this stage
-        foreach (var ch in trimmed)
+        for (var index = 0; index < trimmed.Length; index++)
         {
-            if (!char.IsDigit(ch) && ch != '-')
+            var character = trimmed[index];
+
+            if (char.IsDigit(character))
+            {
+                previousWasHyphen = false;
+                continue;
+            }
+
+            if (character != '-')
                 throw new ServiceException(CepMessages.ZipCodeInvalidMessage);
+
+            if (index == 0 || index == trimmed.Length - 1 || previousWasHyphen)
+                throw new ServiceException(CepMessages.ZipCodeInvalidMessage);
+
+            previousWasHyphen = true;
+            hyphenCount++;
         }
 
-        // Reject leading or trailing hyphen
-        if (trimmed.StartsWith('-') || trimmed.EndsWith('-'))
-            throw new ServiceException(CepMessages.ZipCodeInvalidMessage);
-
-        // Reject consecutive hyphens
-        if (trimmed.Contains("--"))
-            throw new ServiceException(CepMessages.ZipCodeInvalidMessage);
-
-        // If there's exactly one hyphen, it must be in the standard position (after 5 digits)
-        var hyphenCount = trimmed.Count(c => c == '-');
-        if (hyphenCount == 1 && (trimmed.Length <= 5 || trimmed[5] != '-'))
+        if (hyphenCount == 1 && (trimmed.Length <= HyphenPosition || trimmed[HyphenPosition] != '-'))
             throw new ServiceException(CepMessages.ZipCodeInvalidMessage);
 
         var normalizedCep = cep.RemoveMask();

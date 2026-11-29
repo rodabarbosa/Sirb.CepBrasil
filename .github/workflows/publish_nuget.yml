@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to publish (e.g., 1.4.0)'
+        description: 'Version to publish (e.g., 1.5.0)'
         required: true
         type: string
 
@@ -36,6 +36,7 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Restore dependencies
         run: dotnet restore
@@ -43,11 +44,11 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release --no-restore
 
-  #      - name: Run tests
-  #        run: dotnet test --configuration Release --no-build --verbosity normal --logger "console;verbosity=detailed"
-  #
-  #      - name: Check test coverage
-  #        run: dotnet test --configuration Release --no-build --collect:"XPlat Code Coverage" --results-directory ./coverage
+      - name: Run tests
+        run: dotnet test --configuration Release --no-build --verbosity normal --logger "console;verbosity=detailed"
+
+      - name: Check test coverage
+        run: dotnet test --configuration Release --no-build --collect:"XPlat Code Coverage" --results-directory ./coverage
 
   publish:
     name: Publish to NuGet
@@ -62,7 +63,11 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
 
       - name: Restore dependencies
         run: dotnet restore

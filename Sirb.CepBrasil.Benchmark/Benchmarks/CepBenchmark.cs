@@ -1,40 +1,58 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Order;
-using System.Text;
+using Sirb.CepBrasil.Extensions;
 
 namespace Sirb.CepBrasil.Benchmark.Benchmarks;
 
+/// <summary>
+/// Benchmarks for the hot-path CEP extension methods used by the library.
+/// </summary>
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
 public class CepBenchmark
 {
-    private const string Cep = "83040-040";
+    private const string FormattedCep = "01310-100";
+    private const string UnformattedCep = "01310100";
 
-    private const string Body =
-        "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:cli=\"http://cliente.bean.master.sigep.bsb.correios.com.br/\"><soapenv:Header/><soapenv:Body><cli:consultaCEP><cep>[cep]</cep></cli:consultaCEP></soapenv:Body></soapenv:Envelope>";
-
+    /// <summary>
+    /// Removes the mask from a formatted CEP.
+    /// </summary>
     [Benchmark]
-#pragma warning disable CA1822
-    public void ReplaceValue()
-#pragma warning restore CA1822
-    {
-        _ = Body.Replace("[cep]", Cep);
-    }
+    public string RemoveMaskFormatted() => FormattedCep.RemoveMask();
 
+    /// <summary>
+    /// Removes the mask from an already unformatted CEP.
+    /// </summary>
     [Benchmark]
-#pragma warning disable CA1822
-    public void WriteBody()
-#pragma warning restore CA1822
-    {
-        var sb = new StringBuilder("<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:cli=\"http://cliente.bean.master.sigep.bsb.correios.com.br/\">")
-            .Append("<soapenv:Header/>")
-            .Append("<soapenv:Body>")
-            .Append("<cli:consultaCEP>")
-            .AppendFormat("<cep>{0}</cep>", Cep)
-            .Append("</cli:consultaCEP>")
-            .Append("</soapenv:Body>")
-            .Append("</soapenv:Envelope>");
+    public string RemoveMaskUnformatted() => UnformattedCep.RemoveMask();
 
-        _ = sb.ToString();
-    }
+    /// <summary>
+    /// Applies the standard mask to an unformatted CEP.
+    /// </summary>
+    [Benchmark]
+    public string ApplyMask() => UnformattedCep.CepMask();
+
+    /// <summary>
+    /// Validates a formatted CEP.
+    /// </summary>
+    [Benchmark]
+    public bool ValidateFormatted() => FormattedCep.IsValidCep();
+
+    /// <summary>
+    /// Validates an unformatted CEP.
+    /// </summary>
+    [Benchmark]
+    public bool ValidateUnformatted() => UnformattedCep.IsValidCep();
+
+    /// <summary>
+    /// Formats an unformatted CEP using the Brazilian pattern.
+    /// </summary>
+    [Benchmark]
+    public string Format() => UnformattedCep.Format();
+
+    /// <summary>
+    /// Normalizes a formatted CEP to digits only.
+    /// </summary>
+    [Benchmark]
+    public string Normalize() => FormattedCep.Normalize();
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Sirb.CepBrasil.Extensions;
 
 Console.WriteLine("CepExtension quick check");

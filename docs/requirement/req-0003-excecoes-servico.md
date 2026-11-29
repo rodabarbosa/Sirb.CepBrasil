@@ -271,7 +271,7 @@ Funcionalidade: Tratamento de Exceções de Serviço
 **Não aplicável.** Projeto é uma biblioteca .NET sem interface de usuário. Nenhum wireframe ou padrão visual é necessário.
 
 ```
-⏳ PENDENTE [Fase 3 — Design] — N/A: Biblioteca .NET sem interface de usuário.
+✅ N/A justificado [Fase 3 — Design]: Biblioteca .NET sem interface de usuário.
 ```
 
 ---
@@ -281,7 +281,7 @@ Funcionalidade: Tratamento de Exceções de Serviço
 **Não aplicável.** O tratamento de exceções é uma operação puramente local (classes C# em memória) — não envolve chamadas de API, banco de dados ou integrações externas.
 
 ```
-⏳ PENDENTE [Fase 3 — Dados] — N/A: Requisito não envolve banco de dados ou endpoints de API.
+✅ N/A justificado [Fase 3 — Dados]: Requisito não envolve banco de dados ou endpoints de API.
 ```
 
 ---

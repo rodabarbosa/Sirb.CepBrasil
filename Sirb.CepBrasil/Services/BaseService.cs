@@ -1,4 +1,4 @@
-﻿using Sirb.CepBrasil.Exceptions;
+using Sirb.CepBrasil.Exceptions;
 using Sirb.CepBrasil.Messages;
 using System;
 using System.Net.Http;
@@ -13,41 +13,18 @@ namespace Sirb.CepBrasil.Services;
 /// </summary>
 internal abstract class BaseService(HttpClient httpClient)
 {
-    private const int DefaultTimeoutMilliseconds = 30000;
-
     /// <summary>
-    /// Gets the base URL for the service endpoint.
-    /// </summary>
-    protected readonly string Url = string.Empty;
-
-    /// <summary>
-    /// Creates a <see cref="CancellationTokenSource"/> with a default timeout if the provided token has no timeout.
-    /// </summary>
-    /// <param name="cancellationToken">The original cancellation token.</param>
-    /// <returns>
-    /// A <see cref="CancellationTokenSource"/> with a default 30-second timeout if the token is <see cref="CancellationToken.None"/>,
-    /// otherwise returns <c>null</c> to indicate the original token should be used.
-    /// </returns>
-    static protected CancellationTokenSource GetCancellationTokenSource(CancellationToken cancellationToken)
-    {
-        return cancellationToken == CancellationToken.None
-            ? new CancellationTokenSource(DefaultTimeoutMilliseconds)
-            : null;
-    }
-
-    /// <summary>
-    /// Creates an HTTP GET request message for the specified URL.
+    /// Creates a request message for the specified URL.
     /// </summary>
     /// <param name="url">The target URL for the HTTP request.</param>
     /// <returns>Configured HTTP GET request message.</returns>
     /// <exception cref="ArgumentNullException">When <paramref name="url"/> is null or empty.</exception>
     /// <exception cref="UriFormatException">When <paramref name="url"/> is not a valid URI format.</exception>
-    static protected HttpRequestMessage CreateRequestMessage(string url)
+    protected static HttpRequestMessage CreateRequestMessage(string url)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
 
-        var uri = new Uri(url);
-        return new HttpRequestMessage(HttpMethod.Get, uri);
+        return new HttpRequestMessage(HttpMethod.Get, new Uri(url));
     }
 
     /// <summary>
@@ -58,7 +35,7 @@ internal abstract class BaseService(HttpClient httpClient)
     /// <returns>The HTTP response message from the service.</returns>
     /// <exception cref="ServiceException">When the request returns an unsuccessful status code.</exception>
     /// <exception cref="OperationCanceledException">When the operation is cancelled.</exception>
-    async protected Task<HttpResponseMessage> ExecuteRequestAsync(
+    protected async Task<HttpResponseMessage> ExecuteRequestAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
@@ -66,7 +43,11 @@ internal abstract class BaseService(HttpClient httpClient)
             .SendAsync(request, cancellationToken)
             .ConfigureAwait(false);
 
-        ServiceException.ThrowIf(!response.IsSuccessStatusCode, CepMessages.ExceptionServiceError);
+        if (!response.IsSuccessStatusCode)
+        {
+            response.Dispose();
+            throw new ServiceException(CepMessages.ExceptionServiceError);
+        }
 
         return response;
     }
@@ -80,7 +61,7 @@ internal abstract class BaseService(HttpClient httpClient)
     /// <returns>The deserialized object of type <typeparamref name="T"/>.</returns>
     /// <exception cref="ServiceException">When the response content is null, empty, or cannot be deserialized.</exception>
     /// <exception cref="OperationCanceledException">When the operation is cancelled.</exception>
-    static async protected Task<T> GetResponseAsync<T>(
+    protected static async Task<T> GetResponseAsync<T>(
         HttpResponseMessage response,
         CancellationToken cancellationToken)
     {
@@ -95,10 +76,18 @@ internal abstract class BaseService(HttpClient httpClient)
             .ReadAsStringAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var errorMessage = string.IsNullOrWhiteSpace(responseString)
+        throw new ServiceException(GetDeserializationErrorMessage(responseString));
+    }
+
+    /// <summary>
+    /// Builds the error message used when a response cannot be deserialized.
+    /// </summary>
+    /// <param name="responseString">Raw response content returned by the service.</param>
+    /// <returns>The error message to include in the <see cref="ServiceException"/>.</returns>
+    internal static string GetDeserializationErrorMessage(string responseString)
+    {
+        return string.IsNullOrWhiteSpace(responseString)
             ? "The service returned an empty or null response."
             : $"Failed to deserialize response: {responseString}";
-
-        throw new ServiceException(errorMessage);
     }
 }

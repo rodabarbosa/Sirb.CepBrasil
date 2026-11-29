@@ -9,7 +9,6 @@ namespace Sirb.CepBrasil.Exceptions;
 public sealed class ServiceException(string message, Exception exception)
     : Exception(DefineMessage(message, DefaultMessage), exception)
 {
-    [NonSerialized]
     private const string DefaultMessage = "Ocorreu um erro ao tentar acessar o serviço.";
 
     /// <inheritdoc />
@@ -27,7 +26,13 @@ public sealed class ServiceException(string message, Exception exception)
     {
     }
 
-    static private string DefineMessage(string message, string fallbackMessage)
+    /// <summary>
+    /// Selects the supplied message or the fallback when the message is empty.
+    /// </summary>
+    /// <param name="message">Message supplied by the caller.</param>
+    /// <param name="fallbackMessage">Message used when <paramref name="message"/> is empty.</param>
+    /// <returns>The effective exception message.</returns>
+    private static string DefineMessage(string message, string fallbackMessage)
     {
         return string.IsNullOrEmpty(message?.Trim()) ? fallbackMessage : message;
     }
@@ -38,7 +43,7 @@ public sealed class ServiceException(string message, Exception exception)
     /// <param name="condition">Condition for exception</param>
     /// <param name="message">Exception message</param>
     /// <param name="innerException">Inner exception</param>
-    static public void ThrowIf(bool condition, string message, Exception innerException = null)
+    public static void ThrowIf(bool condition, string message, Exception innerException = null)
     {
         if (condition)
             throw new ServiceException(message, innerException);

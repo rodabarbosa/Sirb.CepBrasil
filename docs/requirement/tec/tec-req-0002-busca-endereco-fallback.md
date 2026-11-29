@@ -80,7 +80,7 @@ internal interface ICepServiceControl
 
 | Método | Visibilidade | Descrição |
 |--------|-------------|-----------|
-| `GetCancellationTokenSource(CancellationToken)` | `static protected` | Cria CTS com timeout de 30s se token for `CancellationToken.None` |
+| `CepTimeout.CreateSource(CancellationToken)` | `internal static` (helper em `Sirb.CepBrasil.Helpers`) | Cria CTS com timeout de 30s se token for `CancellationToken.None` |
 | `CreateRequestMessage(string url)` | `static protected` | Cria `HttpRequestMessage` GET validando URL |
 | `ExecuteRequestAsync(HttpRequestMessage, CancellationToken)` | `async protected` | Executa HTTP request via `HttpClient.SendAsync` |
 | `GetResponseAsync<T>(HttpResponseMessage, CancellationToken)` | `static async protected` | Desserializa JSON response para tipo `T` |
@@ -90,38 +90,33 @@ internal interface ICepServiceControl
 - `ConfigureAwait(false)` em todos os awaits (boas práticas para bibliotecas)
 - `ArgumentNullException` para URL nula/vazia via `ArgumentException.ThrowIfNullOrWhiteSpace`
 - `ServiceException` para status HTTP não bem-sucedido ou falha de desserialização
-- Timeout padrão de 30 segundos gerenciado via `CancellationTokenSource` com `using`
+- Timeout padrão de 30 segundos centralizado em `CepTimeout.CreateSource` (`Helpers/CepTimeout.cs`), usado por todos os provedores e pelo orquestrador
 
 ```csharp
 internal abstract class BaseService(HttpClient httpClient)
 {
-    private const int DefaultTimeoutMilliseconds = 30000;
-    protected readonly string Url = string.Empty;
-
-    static protected CancellationTokenSource GetCancellationTokenSource(CancellationToken cancellationToken)
-    {
-        return cancellationToken == CancellationToken.None
-            ? new CancellationTokenSource(DefaultTimeoutMilliseconds)
-            : null;
-    }
-
-    static protected HttpRequestMessage CreateRequestMessage(string url)
+    protected static HttpRequestMessage CreateRequestMessage(string url)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
         var uri = new Uri(url);
         return new HttpRequestMessage(HttpMethod.Get, uri);
     }
 
-    async protected Task<HttpResponseMessage> ExecuteRequestAsync(
+    protected async Task<HttpResponseMessage> ExecuteRequestAsync(
         HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var response = await httpClient.SendAsync(request, cancellationToken)
             .ConfigureAwait(false);
-        ServiceException.ThrowIf(!response.IsSuccessStatusCode, CepMessages.ExceptionServiceError);
+        if (!response.IsSuccessStatusCode)
+        {
+            response.Dispose();
+            throw new ServiceException(CepMessages.ExceptionServiceError);
+        }
+
         return response;
     }
 
-    static async protected Task<T> GetResponseAsync<T>(
+    protected static async Task<T> GetResponseAsync<T>(
         HttpResponseMessage response, CancellationToken cancellationToken)
     {
         var responseItem = await response.Content
@@ -131,13 +126,38 @@ internal abstract class BaseService(HttpClient httpClient)
 
         var responseString = await response.Content
             .ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-        var errorMessage = string.IsNullOrWhiteSpace(responseString)
+        throw new ServiceException(GetDeserializationErrorMessage(responseString));
+    }
+
+    // Isolado para permitir teste das duas mensagens sem depender de HTTP.
+    internal static string GetDeserializationErrorMessage(string responseString)
+    {
+        return string.IsNullOrWhiteSpace(responseString)
             ? "The service returned an empty or null response."
             : $"Failed to deserialize response: {responseString}";
-        throw new ServiceException(errorMessage);
     }
 }
 ```
+
+### 2.4.1 Helper de Timeout — CepTimeout
+
+`Sirb.CepBrasil/Helpers/CepTimeout.cs` centraliza a criação do `CancellationTokenSource` de timeout padrão, eliminando a duplicação que existia em `BaseService` e `CepService`:
+
+```csharp
+internal static class CepTimeout
+{
+    internal const int DefaultMilliseconds = 30_000;
+
+    public static CancellationTokenSource CreateSource(CancellationToken cancellationToken)
+        => cancellationToken == CancellationToken.None
+            ? new CancellationTokenSource(DefaultMilliseconds)
+            : null;
+}
+```
+
+- `DefaultMilliseconds = 30_000` — único ponto de definição do timeout padrão (RN-017).
+- Retorna `null` quando o chamador já fornece um token, preservando o cancelamento do usuário.
+- O `CancellationTokenSource` retornado é sempre usado com `using` pelo chamador.
 
 ### 2.5 Serviços Provedores
 
@@ -146,7 +166,7 @@ Cada provedor segue o mesmo padrão:
 2. Remover máscara via `cep.RemoveMask()`
 3. Construir URL específica do provedor via `BuildRequestUrl()`
 4. Criar `HttpRequestMessage` GET
-5. Obter `CancellationTokenSource` com timeout (se necessário)
+5. Obter `CancellationTokenSource` via `CepTimeout.CreateSource` (se necessário)
 6. Executar requisição via `ExecuteRequestAsync()`
 7. Desserializar resposta via `GetResponseAsync<T>()`
 8. Mapear para `CepContainer`
@@ -163,17 +183,14 @@ internal sealed class BrasilApiService(HttpClient httpClient) : BaseService(http
         CepValidation.Validate(cep);
         var cleanCep = cep.RemoveMask();
         var url = BuildRequestUrl(cleanCep);
-        var request = CreateRequestMessage(url);
+        using var request = CreateRequestMessage(url);
 
-        using var cts = GetCancellationTokenSource(cancellationToken);
+        using var cts = CepTimeout.CreateSource(cancellationToken);
         var effectiveToken = cts?.Token ?? cancellationToken;
 
-        var response = await ExecuteRequestAsync(request, effectiveToken).ConfigureAwait(false);
+        using var response = await ExecuteRequestAsync(request, effectiveToken).ConfigureAwait(false);
         var brasilApiResponse = await GetResponseAsync<BrasilApiResponse>(response, effectiveToken)
             .ConfigureAwait(false);
-
-        if (brasilApiResponse is null)
-            return null;
 
         return new CepContainer(
             brasilApiResponse.Uf,
@@ -200,17 +217,17 @@ internal sealed class ViaCepService(HttpClient httpClient) : BaseService(httpCli
     private const string ViaCepBaseUrl = "https://viacep.com.br/ws";
     private const string JsonFormat = "json";
 
-    async public Task<CepContainer> FindAsync(string cep, CancellationToken cancellationToken)
+    public async Task<CepContainer> FindAsync(string cep, CancellationToken cancellationToken)
     {
         CepValidation.Validate(cep);
-        using var cts = GetCancellationTokenSource(cancellationToken);
+        using var cts = CepTimeout.CreateSource(cancellationToken);
         var effectiveToken = cts?.Token ?? cancellationToken;
 
         var cleanCep = cep.RemoveMask();
         var url = BuildRequestUrl(cleanCep);
-        var request = CreateRequestMessage(url);
+        using var request = CreateRequestMessage(url);
 
-        var response = await ExecuteRequestAsync(request, effectiveToken).ConfigureAwait(false);
+        using var response = await ExecuteRequestAsync(request, effectiveToken).ConfigureAwait(false);
         var result = await GetResponseAsync<CepContainer>(response, effectiveToken)
             .ConfigureAwait(false);
 
@@ -218,7 +235,7 @@ internal sealed class ViaCepService(HttpClient httpClient) : BaseService(httpCli
         return result?.Erro == true ? null : result;
     }
 
-    static private string BuildRequestUrl(string cep) => $"{ViaCepBaseUrl}/{cep}/{JsonFormat}";
+    private static string BuildRequestUrl(string cep) => $"{ViaCepBaseUrl}/{cep}/{JsonFormat}";
 }
 ```
 
@@ -236,17 +253,14 @@ internal sealed class AwesomeApiService(HttpClient httpClient) : BaseService(htt
         CepValidation.Validate(cep);
         var cleanCep = cep.RemoveMask();
         var url = BuildRequestUrl(cleanCep);
-        var request = CreateRequestMessage(url);
+        using var request = CreateRequestMessage(url);
 
-        using var cts = GetCancellationTokenSource(cancellationToken);
+        using var cts = CepTimeout.CreateSource(cancellationToken);
         var effectiveToken = cts?.Token ?? cancellationToken;
 
-        var response = await ExecuteRequestAsync(request, effectiveToken).ConfigureAwait(false);
+        using var response = await ExecuteRequestAsync(request, effectiveToken).ConfigureAwait(false);
         var awesomeResponse = await GetResponseAsync<AwesomeApiResponse>(response, effectiveToken)
             .ConfigureAwait(false);
-
-        if (awesomeResponse is null)
-            return null;
 
         return new CepContainer(
             awesomeResponse.Uf,
@@ -277,12 +291,12 @@ internal sealed class OpenCepService(HttpClient httpClient) : BaseService(httpCl
         CepValidation.Validate(cep);
         var cleanCep = cep.RemoveMask();
         var url = BuildRequestUrl(cleanCep);
-        var request = CreateRequestMessage(url);
+        using var request = CreateRequestMessage(url);
 
-        using var cts = GetCancellationTokenSource(cancellationToken);
+        using var cts = CepTimeout.CreateSource(cancellationToken);
         var effectiveToken = cts?.Token ?? cancellationToken;
 
-        var response = await ExecuteRequestAsync(request, effectiveToken).ConfigureAwait(false);
+        using var response = await ExecuteRequestAsync(request, effectiveToken).ConfigureAwait(false);
         var result = await GetResponseAsync<CepContainer>(response, effectiveToken)
             .ConfigureAwait(false);
 
@@ -302,7 +316,6 @@ internal sealed class OpenCepService(HttpClient httpClient) : BaseService(httpCl
 ```csharp
 public sealed class CepService : ICepService, IDisposable
 {
-    private const int DefaultTimeoutMilliseconds = 30000;
     private readonly HttpClient _httpClient;
     private readonly bool _httpClientSelfCreated;
     private readonly List<ICepServiceControl> _services = new();
@@ -324,10 +337,10 @@ public sealed class CepService : ICepService, IDisposable
 
     public async Task<CepResult> FindAsync(string cep, CancellationToken cancellationToken)
     {
-        using var cts = GetCancellationTokenSource(cancellationToken);
+        using var cts = CepTimeout.CreateSource(cancellationToken);
         var effectiveToken = cts?.Token ?? cancellationToken;
 
-        var message = string.Empty;
+        var message = new StringBuilder();
         foreach (var service in _services)
         {
             try
@@ -341,25 +354,18 @@ public sealed class CepService : ICepService, IDisposable
             }
             catch (Exception e)
             {
-                message += $"{e.AllMessages() ?? string.Empty} ";
+                message.Append(e.AllMessages()).Append(' ');
             }
         }
 
-        return new CepResult(false, null, message.TrimEnd());
+        return new CepResult(false, null, message.ToString().TrimEnd());
     }
 
     public void Dispose()
     {
         if (_httpClientSelfCreated)
-            _httpClient?.Dispose();
+            _httpClient.Dispose();
         _services.Clear();
-    }
-
-    private static CancellationTokenSource GetCancellationTokenSource(CancellationToken cancellationToken)
-    {
-        return cancellationToken == CancellationToken.None
-            ? new CancellationTokenSource(DefaultTimeoutMilliseconds)
-            : null;
     }
 
     private void StartServices()
@@ -375,7 +381,7 @@ public sealed class CepService : ICepService, IDisposable
 ### 2.7 Fluxo de Execução do FindAsync
 
 1. **Entrada:** Recebe `cep` (string) e `cancellationToken`
-2. **Timeout:** Se `cancellationToken` for `CancellationToken.None`, cria CTS com 30s de timeout
+2. **Timeout:** Se `cancellationToken` for `CancellationToken.None`, `CepTimeout.CreateSource` cria CTS com 30s de timeout
 3. **Loop de fallback:** Itera sobre `_services` na ordem registrada
 4. **Para cada serviço:**
    - Chama `service.FindAsync(cep, effectiveToken)`
@@ -465,12 +471,12 @@ public sealed class CepService : ICepService, IDisposable
 |----|-------|--------|--------------------------|
 | RN-011 | Ordem de tentativa: BrasilAPI → ViaCEP → AwesomeAPI → OpenCEP | Decisão arquitetural | `StartServices()` adiciona nesta ordem; `_services` é `List<ICepServiceControl>` |
 | RN-012 | Primeiro resultado bem-sucedido interrompe o loop | Eficiência | `return new CepResult(true, response, null)` dentro do loop |
-| RN-013 | Todos com erro → CepResult { Success = false, Message = erros } | Resiliência | Mensagens concatenadas via `e.AllMessages()`; retorno após o loop |
+| RN-013 | Todos com erro → CepResult { Success = false, Message = erros } | Resiliência | Mensagens concatenadas via `StringBuilder` + `e.AllMessages()`; retorno após o loop |
 | RN-014 | Nenhum encontrou → CepResult { Success = false } | Semântica | Retorno padrão após loop sem sucesso |
 | RN-015 | HttpClient gerenciado ou injetado | Flexibilidade | Dois construtores públicos com flag `_httpClientSelfCreated` |
-| RN-016 | Dispose condicional do HttpClient | DI safety | `if (_httpClientSelfCreated) _httpClient?.Dispose()` |
-| RN-017 | Timeout 30s por tentativa; CancellationToken do usuário prevalece | Performance | `GetCancellationTokenSource()` retorna null quando token não é None |
-| RN-018 | Exceções capturadas são registradas, não propagadas | Resiliência | `catch (Exception e) { message += ... }` |
+| RN-016 | Dispose condicional do HttpClient | DI safety | `if (_httpClientSelfCreated) _httpClient.Dispose()` |
+| RN-017 | Timeout 30s por tentativa; CancellationToken do usuário prevalece | Performance | `CepTimeout.CreateSource()` retorna null quando token não é None |
+| RN-018 | Exceções capturadas são registradas, não propagadas | Resiliência | `catch (Exception e) { message.Append(e.AllMessages()).Append(' '); }` |
 
 ---
 

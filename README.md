@@ -3,11 +3,15 @@
 [![NuGet](https://img.shields.io/nuget/v/Sirb.CepBrasil.svg)](https://www.nuget.org/packages/Sirb.CepBrasil/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Biblioteca .NET para consulta de endereços brasileiros através do CEP (Código de Endereçamento Postal).
+Biblioteca .NET para consulta de endereços brasileiros através do CEP (Código de Endereçamento Postal), com fallback entre BrasilAPI, ViaCEP, AwesomeAPI e OpenCEP.
 
-## 📋 Sobre
+.NET library for Brazilian address lookup by postal code (CEP), with automatic fallback across BrasilAPI, ViaCEP, AwesomeAPI and OpenCEP.
+
+## 📋 Sobre / About
 
 O **Sirb.CepBrasil** é uma biblioteca simples e eficiente para buscar informações de logradouro através do CEP (Código de Endereçamento Postal) utiliza uma estratégia inteligente de fallback entre múltiplos serviços públicos para garantir máxima disponibilidade.
+
+**Sirb.CepBrasil** is a simple and efficient library for looking up Brazilian addresses by postal code (CEP). It uses a smart fallback strategy across multiple public services to ensure maximum availability.
 
 ### ⚠️ Aviso Importante
 
@@ -22,7 +26,7 @@ Esta biblioteca utiliza serviços externos de APIs públicas brasileiras. A disp
 - ✅ Tratamento robusto de erros com exceções personalizadas
 - ✅ 100% de cobertura de testes unitários
 - ✅ Documentação XML completa
-- ✅ Multi-target: .NET 8, 9 e 10
+- ✅ Multi-target: .NET 8, 9, 10 e 11 / .NET 8, 9, 10 and 11
 
 ## 📦 Instalação
 
@@ -179,11 +183,12 @@ O CEP deve conter **8 caracteres numéricos**. A biblioteca aceita CEPs com ou s
 - CEP não encontrado em nenhum serviço retorna `null`
 - Timeout padrão de 30 segundos (personalizável via `CancellationToken`)
 
-## 🔧 Compatibilidade
+## 🔧 Compatibilidade / Compatibility
 
 - .NET 8.0
 - .NET 9.0
 - .NET 10.0
+- .NET 11.0
 
 ## 📝 Licença
 
@@ -200,7 +205,16 @@ Este projeto está licenciado sob a [Licença MIT](https://opensource.org/licens
 
 ## 📋 Changelog
 
-### Versão 1.4.0 (Atual)
+### Versão 1.5.0 (Atual)
+
+- 🚀 Compatibilidade com .NET 11 (multi-target .NET 8, 9, 10 e 11)
+- 📝 Descrição do pacote e README em português e inglês
+- ⚡ Refatoração para maior performance e legibilidade, com sintaxe C# 12 fixa em todos os alvos
+- 🧹 Correção de avisos de compilação e limpeza de código morto
+- 📚 Documentação sincronizada e pendências resolvidas
+- ✅ 100% de cobertura de linha, branch e método (419 testes)
+
+### Versão 1.4.0
 
 - 🚀 Nova estratégia de fallback entre múltiplos serviços (BrasilAPI → ViaCEP → AwesomeAPI → OpenCEP)
 - 🎯 Melhorada confiabilidade e disponibilidade do serviço
@@ -208,7 +222,7 @@ Este projeto está licenciado sob a [Licença MIT](https://opensource.org/licens
 - ⚠️ Remoção de suporte para .NET 5, 6 e 7
 - ⚠️ Remoção do serviço dos Correios
 - ✨ 100% de cobertura de testes unitários
-- ✨ Documentação XML completa em português
+- ✨ Documentação XML completa (padronizada em inglês na v1.5.0)
 - ✨ Modernização da biblioteca
 
 ### Versão 1.3.1
@@ -259,4 +273,6 @@ Contribuições são bem-vindas! Sinta-se à vontade para abrir issues ou pull r
 
 ---
 
-**Nota:** Esta biblioteca utiliza o serviço externo ViaCEP. A disponibilidade e precisão dos dados dependem deste provedor.
+**Nota:** Esta biblioteca utiliza serviços externos públicos (BrasilAPI, ViaCEP, AwesomeAPI e OpenCEP). A disponibilidade e precisão dos dados dependem destes provedores.
+
+**Note:** This library relies on public external services (BrasilAPI, ViaCEP, AwesomeAPI and OpenCEP). Data availability and accuracy depend on these providers.

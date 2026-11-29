@@ -53,7 +53,7 @@ Artefatos considerados nesta análise:
 | 4 | Toda entidade/tabela mencionada possui entrada correspondente no did-* | req-0002 / tec-req-0002 ↔ did-* | N/A | Requisito não possui entidades de banco de dados; modelos (CepContainer, etc.) são classes em memória | N/A |
 | 5 | Todo endpoint mencionado possui entrada correspondente no api-* | req-0002 / tec-req-0002 ↔ api-* | ✅ OK | 4 APIs documentadas: api-brasilapi, api-viacep, api-awesomeapi, api-opencep | N/A |
 | 6 | DER reflete as entidades e relacionamentos do requisito | der-* ↔ req-0002 / tec-req-0002 | N/A | Sem entidades de dados persistentes; dcl-estrutura-servicos cobre o modelo de classes | N/A |
-| 7 | APF cobre todas as funções do requisito; totais batem com tamanho-aplicacao.md | apf-req-0002.md ↔ tamanho-aplicacao.md | ⚠️ Consistente (pendência) | 4 funções = 12 PF; `tamanho-aplicacao.md` não foi criado ainda | Criar `tamanho-aplicacao.md` consolidado na Wave 5 |
+| 7 | APF cobre todas as funções do requisito; totais batem com tamanho-aplicacao.md | apf-req-0002.md ↔ tamanho-aplicacao.md | ✅ Consistente | `tamanho-aplicacao.md` consolidado criado na Wave 5; total confere (12 PF) | N/A |
 | 8 | Recorte local da matriz de risco consistente com system-risk-matrix.md | req-0002 (recorte) ↔ system-risk-matrix.md | ✅ OK | RSK-001 a 004, 009 consistentes; RSK-013 e RSK-014 adicionados na atualização | N/A |
 
 ---

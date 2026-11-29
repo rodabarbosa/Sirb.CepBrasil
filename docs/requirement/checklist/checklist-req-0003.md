@@ -69,7 +69,7 @@ Este artefato é o **gate de qualidade final** do req-0003 / tec-req-0003, exerc
 | # | Verificação | Resultado | Evidência/Seção | Ação corretiva |
 |---|-------------|-----------|-----------------|----------------|
 | 4.1 | Links para artefatos funcionam | ✅ Pass | Todos os caminhos relativos corretos; documentos criados (req-0003, tec-req-0003, apf-req-0003, analise-req-0003) | N/A |
-| 4.2 | Sem campos "TBD", "a definir" ou placeholders órfãos em seções obrigatórias | ✅ Pass | Apenas marcações `⏳ PENDENTE` justificadas (wireframe e DB para biblioteca sem UI e sem DB) | N/A |
+| 4.2 | Sem campos "TBD", "a definir" ou placeholders órfãos em seções obrigatórias | ✅ Pass | Apenas marcações `✅ N/A justificado` (wireframe e DB para biblioteca sem UI e sem DB) | N/A |
 | 4.3 | Identificador `0003` consistente em todos os artefatos vinculados | ✅ Pass | req-0003, tec-req-0003, apf-req-0003, analise-req-0003, checklist-req-0003 | N/A |
 | 4.4 | Versão do requisito referenciada quando artefatos correlatos têm versão diferente | ✅ Pass | Versões explicitadas nos cabeçalhos e seção de rastreabilidade | N/A |
 | 4.5 | Seção "Artefatos relacionados" lista impactos em ambos os sentidos | ✅ Pass | req-0003 seção 4 lista documentos impactados e impactantes | N/A |
