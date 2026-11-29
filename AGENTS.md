@@ -469,6 +469,7 @@ Antes de aprovar qualquer mudança, verificar:
 - [ ] Sem código morto ou comentado
 - [ ] Nomes claros e descritivos
 - [ ] Compatibilidade multi-target mantida (.NET 8, 9, 10)
+- [ ] SonarCloud: nenhuma nova issue e Quality Gate `OK` (ver seção "SonarCloud — Issues e Saúde do Projeto")
 
 ---
 
@@ -503,6 +504,33 @@ dotnet pack
 ```bash
 dotnet format --verify-no-changes
 ```
+
+---
+
+## 🔎 SonarCloud — Issues e Saúde do Projeto
+
+Este projeto é monitorado continuamente no SonarCloud:
+
+- **Visão geral (Quality Gate, Issues, Cobertura, Code Smells):** https://sonarcloud.io/project/overview?id=rodabarbosa_Sirb.CepBrasil
+- **Project key:** `rodabarbosa_Sirb.CepBrasil`
+- **Organização:** `rodabarbosa`
+
+**Obrigatório em toda correção ou alteração futura:** consultar as issues em aberto e a saúde do app no SonarCloud **antes** de implementar e **após** a verificação determinística (build/testes). Nenhuma alteração deve introduzir novas issues (bugs, vulnerabilities, code smells, hotspots) nem rebaixar o Quality Gate. Quality Gate diferente de `OK` ou novas issues atribuídas à mudança = `FAIL`; retorne à execução como tarefa nova (conforme regra do `AGENTS.md` mestre do workspace).
+
+Comandos determinísticos (Web API pública; não exigem token para este projeto público):
+
+```bash
+# Issues em aberto — tipo, severidade, arquivo:linha e mensagem
+curl -s "https://sonarcloud.io/api/issues/search?projects=rodabarbosa_Sirb.CepBrasil&statuses=OPEN,CONFIRMED&resolved=false&ps=100" | jq -r '.issues[] | "\(.type) \(.severity) \(.component):\(.textRange.startLine) — \(.message)"'
+
+# Saúde do projeto — Quality Gate, bugs, vulnerabilities, code smells, duplicação e rating
+curl -s "https://sonarcloud.io/api/measures/component?component=rodabarbosa_Sirb.CepBrasil&metricKeys=alert_status,bugs,vulnerabilities,code_smells,duplicated_lines_density,sqale_rating" | jq .component.measures
+
+# Status do Quality Gate — critério binário: esperado "OK"
+curl -s "https://sonarcloud.io/api/qualitygates/project_status?projectKey=rodabarbosa_Sirb.CepBrasil" | jq -r '.projectStatus.status'
+```
+
+> Sem `jq`, remova o pipe para inspecionar o JSON bruto. Ao executar SonarQube/SonarCloud, incremente `skills/code-review-and-quality/references/rules-csharp.json` (configuração global do usuário, fora deste repositório) com os achados reais da ferramenta — regra do `AGENTS.md` mestre do workspace. A ausência desse arquivo deve ser declarada, nunca presumida como "código limpo".
 
 ---
 
@@ -553,4 +581,4 @@ Para questões sobre uso de agentes ou configuração do projeto:
 
 ---
 
-**Última atualização:** 2026-11-28
+**Última atualização:** 2026-11-29

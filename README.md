@@ -2,6 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/Sirb.CepBrasil.svg)](https://www.nuget.org/packages/Sirb.CepBrasil/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=rodabarbosa_Sirb.CepBrasil&metric=alert_status)](https://sonarcloud.io/project/overview?id=rodabarbosa_Sirb.CepBrasil)
 
 Biblioteca .NET para consulta de endereços brasileiros através do CEP (Código de Endereçamento Postal), com fallback entre BrasilAPI, ViaCEP, AwesomeAPI e OpenCEP.
 
@@ -202,6 +203,7 @@ Este projeto está licenciado sob a [Licença MIT](https://opensource.org/licens
 - [OpenCEP - Documentação](https://github.com/filipedeschamps/cep-promise)
 - [Repositório GitHub](https://github.com/rodabarbosa/CepBrasil)
 - [NuGet Package](https://www.nuget.org/packages/Sirb.CepBrasil/)
+- [SonarCloud - Quality Gate, Issues e Saúde do Projeto](https://sonarcloud.io/project/overview?id=rodabarbosa_Sirb.CepBrasil)
 
 ## 📋 Changelog
 
