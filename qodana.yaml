@@ -1,0 +1,8 @@
+version: '1.0'
+
+# Qodana Community — não exige QODANA_TOKEN (o linter qodana-dotnet exige).
+linter: jetbrains/qodana-cdnet:2026.3
+
+dotnet:
+  solution: Sirb.CepBrasil.slnx
+  configuration: Release

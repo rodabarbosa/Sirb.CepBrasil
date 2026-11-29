@@ -533,7 +533,10 @@ dotnet format --verify-no-changes
 dotnet build Sirb.CepBrasil.slnx -c Release           # 0 avisos / 0 erros, 4 TFMs
 dotnet test Sirb.CepBrasil.slnx -c Release --no-build # reaproveita o build; evita recompilar 4 TFMs
 dotnet format Sirb.CepBrasil.slnx --verify-no-changes --no-restore # estilo, sem alterar arquivos
+qodana scan --linter=qodana-cdnet --no-build          # análise estática (Community, sem token)
 ```
+
+> **Qodana:** a configuração está em `qodana.yaml` (linter `qodana-cdnet`, solution `Sirb.CepBrasil.slnx`). O linter `qodana-dotnet` exige `QODANA_TOKEN` (Qodana Cloud). O container do Qodana traz SDK .NET 10 e não consegue compilar o alvo `net11.0`, por isso `--no-build` é obrigatório; como consequência, `.CSharpErrors` e `CS1574/1584/1581/1580` são ruído de resolução de símbolos, não defeitos reais. A verificação confiável é o build no host (SDK 11), que deve permanecer com 0 avisos e 0 erros.
 
 - `.editorconfig`: `end_of_line = lf` e UTF-8 sem BOM, alinhados ao repositório — não reescreva finais de linha nem insira BOM ao editar.
 - Cobertura obrigatória: 100% de linha, branch e método. Medir com `dotnet test Sirb.CepBrasil.Test/Sirb.CepBrasil.Test.csproj -c Release -f net8.0 --no-build /p:CollectCoverage=true /p:CoverletOutputFormat=opencover`.

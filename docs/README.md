@@ -85,6 +85,18 @@ Cada requisito possui os seguintes artefatos vinculados:
 
 ---
 
+## Análise Estática (Qodana)
+
+A configuração do scan vive em `qodana.yaml` na raiz do repositório: linter `qodana-cdnet` (Community, sem token) e solution `Sirb.CepBrasil.slnx` em `Release`.
+
+```bash
+qodana scan --linter=qodana-cdnet --no-build
+```
+
+**Limitação conhecida:** o container do Qodana 2026.3 usa SDK .NET 10 e não compila o alvo `net11.0`; `--no-build` é obrigatório. Sem os pacotes NuGet resolvidos no container, os diagnósticos `.CSharpErrors` (2525) e `CS1574/1584/1581/1580` (30) são falsos positivos de resolução de símbolos — o build no host (SDK 11) termina com 0 avisos e 0 erros, e `dotnet format --verify-no-changes` não aponta nenhum arquivo. A rastreabilidade dos achados da ferramenta fica em `skills/code-review-and-quality/references/rules-scharp.json` do workspace `copilot-v2`.
+
+---
+
 ## Convenção de Prefixos
 
 | Prefixo | Tipo de Documento | Diretório |
